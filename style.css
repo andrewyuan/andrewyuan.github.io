@@ -552,6 +552,7 @@ nav, .hero, .section, .footer { position: relative; z-index: 3; }
 .connect-section {
   text-align: center;
   padding-top: 10rem;
+  padding-bottom: 45vh;
 }
 
 .connect-divider {
@@ -634,6 +635,7 @@ nav, .hero, .section, .footer { position: relative; z-index: 3; }
   .nav-links         { display: none; }
   .hero-stats        { gap: 1rem; }
   .connect-links     { flex-direction: column; align-items: center; }
+  .connect-section   { padding-bottom: 30vh; }
   .section           { padding: 5rem 0; }
   .hero-name         { font-size: clamp(2.5rem, 8vw, 4rem); }
 }
