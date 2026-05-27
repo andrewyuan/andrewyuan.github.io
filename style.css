@@ -529,6 +529,13 @@ nav, .hero, .section, .footer { position: relative; z-index: 3; }
   transform-style: preserve-3d;
 }
 
+.focus-constellation.is-detached {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
 .focus-lines {
   position: absolute;
   inset: 0;

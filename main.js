@@ -278,6 +278,8 @@
   function updateFocusConstellation() {
     if (!focusConstellation || !focusCards.length) return;
     var p = focusFormationProgress();
+    var detached = p >= (focusReturnStart + 0.015);
+    focusConstellation.classList.toggle('is-detached', detached);
     var rect = focusConstellation.getBoundingClientRect();
     var cw = rect.width;
     var ch = rect.height;
@@ -410,7 +412,9 @@
         path.setAttribute('d', 'M ' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ' C ' + c1x.toFixed(1) + ' ' + c1y.toFixed(1) + ' ' + c2x.toFixed(1) + ' ' + c2y.toFixed(1) + ' ' + ex.toFixed(1) + ' ' + ey.toFixed(1));
         var draw = clamp((0.2 + lock * 0.8) * spawn, 0, 1);
         path.style.setProperty('--path-offset', (1 - draw).toFixed(3));
-        path.style.setProperty('--path-opacity', (spawn * (0.16 + lock * 0.58 + (active ? 0.18 : 0) + returnProgress * 0.18)).toFixed(3));
+        var pathOpacity = spawn * (0.16 + lock * 0.58 + (active ? 0.18 : 0) + returnProgress * 0.18);
+        if (detached) pathOpacity *= 0.75;
+        path.style.setProperty('--path-opacity', pathOpacity.toFixed(3));
       }
     }
   }
