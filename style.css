@@ -536,6 +536,11 @@ nav, .hero, .section, .footer { position: relative; z-index: 3; }
   pointer-events: none;
 }
 
+/* On phone aspect ratios, disable 3D compositing so CSS z-index controls paint order */
+.focus-constellation.is-phone-aspect {
+  transform-style: flat;
+}
+
 .focus-lines {
   position: absolute;
   inset: 0;
@@ -816,7 +821,31 @@ nav, .hero, .section, .footer { position: relative; z-index: 3; }
 @media (max-width: 900px) and (max-aspect-ratio: 10/16) {
   #focus             { min-height: 760vh; }
   .focus-header      { top: clamp(3rem, 6vh, 4.2rem); max-width: min(92vw, 420px); }
-  .focus-card        { width: min(92vw, 390px); min-height: 360px; padding: 1rem; }
+  .focus-card        {
+    width: min(95vw, 420px);
+    min-height: 360px;
+    padding: 1rem;
+    background: linear-gradient(160deg, rgba(9,12,20,0.82), rgba(7,10,16,0.72));
+    border-color: rgba(155,200,255,0.22);
+    backdrop-filter: blur(1.5px);
+    -webkit-backdrop-filter: blur(1.5px);
+  }
+  .focus-card.is-readable {
+    background: rgba(6,9,14,0.95);
+    border-color: rgba(170,215,255,0.46);
+    box-shadow: 0 20px 70px rgba(0,0,0,0.55), 0 0 24px rgba(155,200,255,0.16), inset 0 0 0 1px rgba(255,255,255,0.08);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .focus-card.is-readable::before { opacity: 0.14; }
+  .focus-card.is-readable::after { opacity: 0.18; }
+  .focus-card.is-muted {
+    border-color: rgba(155,200,255,0.1);
+    box-shadow: 0 10px 28px rgba(0,0,0,0.35), inset 0 0 0 1px rgba(255,255,255,0.015);
+    filter: saturate(0.8) brightness(0.78);
+  }
+  .focus-card.is-muted::before { opacity: 0.08; }
+  .focus-card.is-muted::after { opacity: 0.1; }
   .focus-kicker      { font-size: 0.56rem; margin-bottom: 0.36rem; }
   .focus-card h3     { font-size: 0.98rem; line-height: 1.24; margin-bottom: 0.58rem; }
   .focus-card p      { font-size: 0.78rem; line-height: 1.5; }

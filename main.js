@@ -283,6 +283,8 @@
     var rect = focusConstellation.getBoundingClientRect();
     var cw = rect.width;
     var ch = rect.height;
+    var isPhoneAspect = cw <= 900 && (cw / Math.max(1, ch)) <= (10 / 16);
+    focusConstellation.classList.toggle('is-phone-aspect', isPhoneAspect);
     var cx = cw / 2;
     var cy = ch / 2;
     var baseOrbit = Math.min(cw, ch);
@@ -367,23 +369,62 @@
       var orbitScale = (0.24 + orbitGrow * 0.18) * depthScale;
       var scale = lerp(orbitScale, 1, lock);
       var opacity = (0.28 + 0.72 * spawn) * (0.68 + 0.32 * lock) * lerp(1, 0.55, depthNorm * (1 - lock));
-      var titleOpacity = smoothstep(cfg.lockStart + 0.04, cfg.lockEnd - 0.08, p);
-      var bodyOpacity = smoothstep(cfg.lockStart + 0.12, cfg.lockEnd, p);
+      var titleOpacity = 1;
+      var bodyOpacity = 1;
+      var readability = 0;
       if (cw < 760) {
         var mobileScale = lerp(0.2, 0.92, mobileReader);
         scale = lerp(scale, mobileScale, mobileSettle);
         opacity = Math.max(opacity, mobileSettle * lerp(0.42, 1, mobileReader));
-        titleOpacity *= mobileReader;
-        bodyOpacity *= mobileReader;
+
+        if (isPhoneAspect) {
+          // At closest/largest point, force readability: flat pane + visible text.
+          var readable = smoothstep(0.62, 0.92, mobileReader) * (1 - returnProgress);
+          readability = readable;
+          rotX = lerp(rotX, 0, readable);
+          rotY = lerp(rotY, 0, readable);
+          rotZ = lerp(rotZ, 0, readable);
+          opacity = Math.max(opacity, 0.9 * readable);
+          scale = lerp(scale, 1, readable * 0.82);
+
+          // Reduce visual clutter from cards behind the active readable card on phones.
+          if (readable < 0.45 && mobileSettle > 0.08) {
+            z = Math.min(z, -baseOrbit * 0.2);
+            opacity *= 0.42;
+          }
+        }
       }
+      // readableCard and mutedCard must be computed AFTER readability is set above.
+      var readableCard = isPhoneAspect && readability > 0.52;
+      var mutedCard = isPhoneAspect && readability < 0.45 && mobileSettle > 0.08;
       if (returnProgress > 0) {
         var returnMiniScale = (0.13 + i * 0.008) * depthScale;
         scale = lerp(scale, returnMiniScale, easeInOut(returnProgress));
         opacity = lerp(opacity, 0.46 + (1 - depthNorm) * 0.18, returnProgress);
-        titleOpacity *= (1 - returnProgress);
-        bodyOpacity *= (1 - returnProgress);
+      }
+      if (isPhoneAspect && mutedCard) {
+        opacity *= 0.42;
       }
       var active = p >= cfg.lockStart && p <= cfg.lockEnd;
+      var depthOrder = Math.round((z / Math.max(1, baseOrbit * 0.52)) * 120);
+      var zIndex;
+      if (isPhoneAspect) {
+        // On phone, transform-style is flat so z-index is respected.
+        // Cards appear one at a time in sequential order (0..5).
+        // The currently readable card must always be on top.
+        // Previously appeared cards sit just below; not-yet-appeared cards below those.
+        if (readableCard) {
+          zIndex = 500;            // always topmost
+        } else if (mobileSettle > 0.05) {
+          zIndex = 200 + i;        // appeared & parked — behind current
+        } else {
+          zIndex = 10 + i;         // not yet appeared
+        }
+      } else {
+        zIndex = 220 + depthOrder + i;
+        if (mutedCard) zIndex = Math.min(zIndex, 160 + i);
+        if (readableCard) zIndex = 1000 + i;
+      }
 
       card.style.setProperty('--card-x', x.toFixed(1) + 'px');
       card.style.setProperty('--card-y', y.toFixed(1) + 'px');
@@ -396,10 +437,12 @@
       card.style.setProperty('--title-opacity', titleOpacity.toFixed(3));
       card.style.setProperty('--body-opacity', bodyOpacity.toFixed(3));
       card.style.setProperty('--rim-opacity', (0.2 + lock * 0.42 + (active ? 0.16 : 0)).toFixed(3));
-      card.style.setProperty('--card-z-index', String(10 + Math.round(lock * 20) + i));
+      card.style.setProperty('--card-z-index', String(zIndex));
       card.classList.toggle('is-active', active);
       card.classList.toggle('is-locked', lock > 0.985 && returnProgress < 0.08);
       card.classList.toggle('is-orbiting', returnProgress > 0.04);
+      card.classList.toggle('is-readable', readableCard);
+      card.classList.toggle('is-muted', mutedCard);
 
       if (path) {
         var ex = cx + x;
