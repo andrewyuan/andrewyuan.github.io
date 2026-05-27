@@ -497,55 +497,199 @@ nav, .hero, .section, .footer { position: relative; z-index: 3; }
 
 /* === FOCUS ================================================== */
 #focus {
-  padding-bottom: 24rem;
+  min-height: 500vh;
+  padding: 0;
 }
 
-.focus-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1.2rem;
-  margin-top: 3rem;
+.focus-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.focus-stage-inner {
+  position: relative;
+  height: 100%;
+}
+
+.focus-header {
+  position: absolute;
+  top: clamp(4.5rem, 9vh, 6.5rem);
+  left: 2rem;
+  z-index: 5;
+  max-width: 520px;
+  pointer-events: none;
+}
+
+.focus-constellation {
+  position: absolute;
+  inset: 0;
+  perspective: 1200px;
+  transform-style: preserve-3d;
+}
+
+.focus-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.focus-path {
+  fill: none;
+  stroke: rgba(155,200,255,0.7);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: var(--path-offset, 1);
+  opacity: var(--path-opacity, 0);
+  filter: drop-shadow(0 0 8px rgba(155,200,255,0.35));
+  transition: opacity 0.12s linear;
+}
+.focus-path-2 { stroke: rgba(74,255,200,0.7); }
+.focus-path-3 { stroke: rgba(120,255,140,0.68); }
+.focus-path-4 { stroke: rgba(255,196,74,0.72); }
+.focus-path-5 { stroke: rgba(255,140,210,0.68); }
+.focus-path-6 { stroke: rgba(180,180,255,0.7); }
+
+.focus-sun-anchor {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  width: 7rem;
+  height: 7rem;
+  border: 1px solid rgba(255,196,74,0.24);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 32px rgba(255,196,74,0.22), inset 0 0 24px rgba(255,196,74,0.12);
+  opacity: var(--focus-sun-opacity, 0.4);
+  pointer-events: none;
+}
+.focus-sun-anchor::before,
+.focus-sun-anchor::after {
+  content: '';
+  position: absolute;
+  inset: -1.2rem;
+  border: 1px solid rgba(155,200,255,0.14);
+  border-radius: 50%;
+}
+.focus-sun-anchor::after {
+  inset: -2.4rem;
+  border-color: rgba(74,255,200,0.09);
 }
 
 .focus-card {
-  background: var(--card-bg);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 2rem;
-  position: relative;
-  transition: transform 0.3s var(--ease), border-color 0.3s;
+  --card-x: 0px;
+  --card-y: 0px;
+  --card-z: -240px;
+  --card-rotate-x: 0deg;
+  --card-rotate-y: 0deg;
+  --card-rotate-z: 0deg;
+  --card-scale: 0.22;
+  --card-opacity: 0;
+  --title-opacity: 0;
+  --body-opacity: 0;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: var(--card-z-index, 3);
+  width: clamp(285px, 28vw, 390px);
+  min-height: 232px;
+  padding: 1rem;
+  background: linear-gradient(135deg, rgba(255,255,255,0.055), rgba(255,255,255,0.012));
+  border: 1px solid rgba(155,200,255,0.16);
+  border-radius: 10px;
+  box-shadow: 0 20px 70px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(255,255,255,0.035);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  opacity: var(--card-opacity);
+  transform-origin: 50% 50%;
+  transform-style: preserve-3d;
+  backface-visibility: visible;
+  transform:
+    translate(-50%, -50%)
+    translate3d(var(--card-x), var(--card-y), var(--card-z))
+    rotateZ(var(--card-rotate-z))
+    rotateY(var(--card-rotate-y))
+    rotateX(var(--card-rotate-x))
+    scale(var(--card-scale));
+  transition: border-color 0.25s var(--ease), box-shadow 0.25s var(--ease);
+  will-change: transform, opacity;
 }
 .focus-card::before {
   content: '';
   position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--accent), transparent);
-  opacity: 0;
-  transition: opacity 0.3s;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at 20% 0%, rgba(155,200,255,0.22), transparent 38%),
+              linear-gradient(90deg, transparent, rgba(155,200,255,0.28), transparent);
+  opacity: var(--rim-opacity, 0.24);
+  pointer-events: none;
 }
-.focus-card:hover {
-  transform: translateY(-4px);
-  border-color: rgba(var(--accent-rgb), 0.2);
+.focus-card::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  right: -7px;
+  bottom: 8px;
+  width: 7px;
+  border-radius: 0 8px 8px 0;
+  background: linear-gradient(180deg, rgba(155,200,255,0.18), rgba(255,196,74,0.08));
+  transform: translateZ(-10px);
+  opacity: calc(var(--card-opacity) * 0.7);
 }
-.focus-card:hover::before { opacity: 1; }
+.focus-card.is-active,
+.focus-card.is-locked {
+  border-color: rgba(155,200,255,0.34);
+  box-shadow: 0 24px 90px rgba(0,0,0,0.5), 0 0 28px rgba(155,200,255,0.12), inset 0 0 0 1px rgba(255,255,255,0.055);
+}
+.focus-card.is-orbiting {
+  border-color: rgba(155,200,255,0.18);
+  box-shadow: 0 8px 34px rgba(0,0,0,0.34), 0 0 18px rgba(155,200,255,0.1), inset 0 0 0 1px rgba(255,255,255,0.025);
+}
 
 .focus-icon {
-  font-size: 1.5rem;
-  opacity: 0.6;
-  margin-bottom: 1rem;
+  font-size: 1.15rem;
+  opacity: 0.72;
+  margin-bottom: 0.48rem;
   display: block;
+  transform: translateZ(24px);
+}
+.focus-kicker {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(155,200,255,0.58);
+  margin-bottom: 0.35rem;
+  opacity: var(--title-opacity);
+  transform: translateZ(30px);
 }
 .focus-card h3 {
-  font-size: 1.1rem;
+  font-size: 0.9rem;
   font-weight: 600;
   color: var(--text);
-  margin-bottom: 0.75rem;
+  line-height: 1.25;
+  margin-bottom: 0.55rem;
+  opacity: var(--title-opacity);
+  transform: translateZ(34px);
 }
 .focus-card p {
-  font-size: 0.85rem;
-  color: rgba(255,255,255,0.35);
-  line-height: 1.7;
+  font-size: 0.63rem;
+  color: rgba(255,255,255,0.42);
+  line-height: 1.38;
+  opacity: var(--body-opacity);
+  transform: translateZ(28px);
+}
+.focus-card em {
+  color: rgba(255,255,255,0.72);
+  font-style: normal;
 }
 
 /* === CONNECT ================================================ */
@@ -631,7 +775,17 @@ nav, .hero, .section, .footer { position: relative; z-index: 3; }
   .project-featured { grid-template-columns: 1fr; }
   .project-secondary { grid-template-columns: 1fr; }
   .about-grid        { grid-template-columns: 1fr; gap: 2rem; }
-  .focus-grid        { grid-template-columns: 1fr; }
+  #focus             { min-height: 640vh; }
+  .focus-header      { top: clamp(3.2rem, 7vh, 4.5rem); left: 1.25rem; right: 1.25rem; max-width: 360px; }
+  .focus-constellation { perspective: 900px; }
+  .focus-sun-anchor  { width: 4.7rem; height: 4.7rem; }
+  .focus-sun-anchor::before { inset: -0.9rem; }
+  .focus-sun-anchor::after  { inset: -1.75rem; }
+  .focus-card        { width: min(86vw, 360px); min-height: 310px; padding: 0.88rem; }
+  .focus-icon        { font-size: 1.05rem; margin-bottom: 0.42rem; }
+  .focus-kicker      { font-size: 0.52rem; margin-bottom: 0.32rem; }
+  .focus-card h3     { font-size: 0.9rem; line-height: 1.2; margin-bottom: 0.5rem; }
+  .focus-card p      { font-size: 0.66rem; line-height: 1.34; }
   .nav-links         { display: none; }
   .hero-stats        { gap: 1rem; }
   .connect-links     { flex-direction: column; align-items: center; }
@@ -643,4 +797,10 @@ nav, .hero, .section, .footer { position: relative; z-index: 3; }
 @media (max-width: 600px) {
   .about-metrics { grid-template-columns: 1fr 1fr; }
   .project-secondary { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) and (max-height: 700px) {
+  .focus-card        { min-height: 282px; padding: 0.78rem; }
+  .focus-card h3     { font-size: 0.82rem; }
+  .focus-card p      { font-size: 0.58rem; line-height: 1.28; }
 }

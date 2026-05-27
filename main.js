@@ -141,6 +141,31 @@
   function easeInOut(t) {
     return t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t);
   }
+  function clamp(v, min, max) {
+    return Math.max(min, Math.min(max, v));
+  }
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+  function smoothstep(edge0, edge1, x) {
+    var t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
+    return t * t * (3 - 2 * t);
+  }
+  function easeOutCubic(t) {
+    return 1 - Math.pow(1 - t, 3);
+  }
+  function deg(rad) {
+    return rad * 180 / Math.PI;
+  }
+  function continueAngle(from, to, dir) {
+    var full = Math.PI * 2;
+    if (dir >= 0) {
+      while (to < from) to += full;
+    } else {
+      while (to > from) to -= full;
+    }
+    return to;
+  }
 
   var shockwaves   = [];
   var novaBursts   = [];
@@ -206,13 +231,199 @@
   }
 
   var focusSection = document.getElementById('focus');
+  var focusConstellation = document.getElementById('focus-constellation');
+  var focusLines = focusConstellation ? focusConstellation.querySelector('.focus-lines') : null;
+  var focusCards = focusConstellation ? Array.prototype.slice.call(focusConstellation.querySelectorAll('[data-focus-card]')) : [];
+  var focusPaths = focusCards.map(function (_, i) {
+    return focusConstellation.querySelector('[data-focus-path="' + i + '"]');
+  });
+  var focusMotion = [
+    { spawn: 0.55, dir: 1,  turns: 0.48, lockStart: 0.18, lockEnd: 0.30 },
+    { spawn: 1.65, dir: -1, turns: 0.54, lockStart: 0.29, lockEnd: 0.41 },
+    { spawn: 2.75, dir: 1,  turns: 0.60, lockStart: 0.40, lockEnd: 0.52 },
+    { spawn: 3.85, dir: -1, turns: 0.66, lockStart: 0.51, lockEnd: 0.63 },
+    { spawn: 4.80, dir: 1,  turns: 0.72, lockStart: 0.62, lockEnd: 0.74 },
+    { spawn: 5.65, dir: -1, turns: 0.78, lockStart: 0.73, lockEnd: 0.85 }
+  ];
+  var focusReturnStart = 0.86;
+  var focusReturnEnd = 0.98;
+
+  function focusSlot(i, w, h) {
+    if (w < 760) {
+      var mobileY = [-260, -156, -52, 52, 156, 260];
+      return { x: 0, y: mobileY[i] };
+    }
+    var spreadX = Math.min(420, w * 0.35);
+    var topY    = -Math.min(205, h * 0.23);
+    var midY    =  Math.min(20, h * 0.025);
+    var bottomY =  Math.min(245, h * 0.27);
+    var slots = [
+      { x: -spreadX, y: topY },
+      { x:  spreadX, y: topY },
+      { x: -spreadX, y: midY },
+      { x:  spreadX, y: midY },
+      { x: -spreadX, y: bottomY },
+      { x:  spreadX, y: bottomY }
+    ];
+    return slots[i];
+  }
+
+  function focusFormationProgress() {
+    if (!focusSection) return 0;
+    var start = Math.max(window.innerHeight, focusSection.offsetTop - window.innerHeight * 0.05);
+    var end = focusSection.offsetTop + focusSection.offsetHeight - window.innerHeight * 1.05;
+    return clamp((window.scrollY - start) / Math.max(1, end - start), 0, 1);
+  }
+
+  function updateFocusConstellation() {
+    if (!focusConstellation || !focusCards.length) return;
+    var p = focusFormationProgress();
+    var rect = focusConstellation.getBoundingClientRect();
+    var cw = rect.width;
+    var ch = rect.height;
+    var cx = cw / 2;
+    var cy = ch / 2;
+    var baseOrbit = Math.min(cw, ch);
+    if (focusLines) focusLines.setAttribute('viewBox', '0 0 ' + cw + ' ' + ch);
+    focusConstellation.style.setProperty('--focus-sun-opacity', (0.22 + smoothstep(0, 0.15, p) * 0.55).toFixed(3));
+
+    for (var i = 0; i < focusCards.length; i++) {
+      var cfg = focusMotion[i];
+      var card = focusCards[i];
+      var path = focusPaths[i];
+      var spawn = smoothstep(0, 0.08, p);
+      var lock = smoothstep(cfg.lockStart, cfg.lockEnd, p);
+      var returnProgress = smoothstep(focusReturnStart, focusReturnEnd, p);
+      var orbitProgress = clamp(p / Math.max(0.2, cfg.lockStart), 0, 1);
+      var orbitGrow = easeInOut(orbitProgress);
+      var fullTurn = Math.PI * 2;
+      var orbitAngle = cfg.spawn + cfg.dir * (orbitProgress * fullTurn * cfg.turns + lock * fullTurn * 0.12);
+      var orbitRadius = lerp(baseOrbit * 0.035, baseOrbit * 0.31, orbitGrow);
+      var slot = focusSlot(i, cw, ch);
+      var xzRadius = lerp(orbitRadius, Math.max(baseOrbit * 0.18, Math.abs(slot.x)), easeOutCubic(lock));
+      var xOrbit = Math.cos(orbitAngle) * xzRadius;
+      var zOrbit = Math.sin(orbitAngle) * xzRadius * 1.45;
+      var yOrbit = Math.sin(orbitAngle * 0.55 + cfg.spawn) * baseOrbit * 0.026;
+      var x = lerp(xOrbit, slot.x, easeOutCubic(lock));
+      var y = lerp(yOrbit, slot.y, easeInOut(lock));
+      var settle = smoothstep(cfg.lockEnd - (cfg.lockEnd - cfg.lockStart) * 0.24, cfg.lockEnd, p);
+      var z = lerp(zOrbit, 0, settle);
+
+      var mobileReader = 0;
+      var mobileSettle = 0;
+      if (cw < 760) {
+        var nextCfg = focusMotion[i + 1];
+        mobileSettle = smoothstep(cfg.lockStart, cfg.lockEnd, p);
+        var readIn = smoothstep(Math.max(0, cfg.lockStart - 0.04), cfg.lockStart + 0.05, p);
+        var readOut = nextCfg
+          ? smoothstep(nextCfg.lockStart - 0.05, nextCfg.lockStart + 0.05, p)
+          : smoothstep(focusReturnStart - 0.05, focusReturnStart + 0.05, p);
+        mobileReader = readIn * (1 - readOut);
+
+        var mobileSide = (i % 2 === 0) ? -1 : 1;
+        var mobileRow = Math.floor(i / 2);
+        var miniX = mobileSide * Math.min(138, cw * 0.36);
+        var miniY = -Math.min(156, ch * 0.22) + mobileRow * Math.min(84, ch * 0.115);
+        var readY = Math.min(126, ch * 0.18);
+        var targetX = lerp(miniX, 0, mobileReader);
+        var targetY = lerp(miniY, readY, mobileReader);
+        var targetZ = lerp(-baseOrbit * 0.32, 0, mobileReader);
+
+        x = lerp(xOrbit, targetX, mobileSettle);
+        y = lerp(yOrbit, targetY, mobileSettle);
+        z = lerp(zOrbit, targetZ, mobileSettle);
+      }
+
+      if (returnProgress > 0) {
+        var returnEase = easeInOut(returnProgress);
+        var gravityRadius = baseOrbit * (cw < 760 ? 0.12 : 0.16) * (1 + i * 0.035);
+        var gravityAngle = cfg.spawn + cfg.dir * (returnProgress * fullTurn * 0.85 + time * 0.38 + i * 0.18);
+        var gravityX = Math.cos(gravityAngle) * gravityRadius;
+        var gravityZ = Math.sin(gravityAngle) * gravityRadius * 1.35;
+        var gravityY = Math.sin(gravityAngle * 0.65 + cfg.spawn) * baseOrbit * (cw < 760 ? 0.018 : 0.026);
+
+        x = lerp(x, gravityX, returnEase);
+        y = lerp(y, gravityY, returnEase);
+        z = lerp(z, gravityZ, returnEase);
+      }
+
+      var toSunX = -x;
+      var toSunY = -y;
+      var toSunZ = -z;
+      var facingDepth = Math.max(120, Math.sqrt(toSunX * toSunX + toSunZ * toSunZ));
+      var sunAngle = Math.atan2(toSunY, toSunX);
+      var faceY = deg(Math.atan2(toSunX, toSunZ));
+      var faceX = clamp(deg(Math.atan2(toSunY, facingDepth)), -18, 18);
+      var faceSettle = settle * (1 - returnProgress);
+      var selfSpin = cfg.dir * Math.sin(orbitProgress * fullTurn * 1.15 + cfg.spawn) * 10 * (1 - settle);
+      selfSpin += cfg.dir * returnProgress * (18 + Math.sin(time * 1.2 + i) * 6);
+      var rotZ = lerp(deg(sunAngle) + 90 + selfSpin, 0, faceSettle);
+      var rotY = lerp(faceY, 0, faceSettle);
+      var rotX = lerp(faceX, 0, faceSettle);
+      var depthNorm = clamp((-z) / (baseOrbit * 0.44), 0, 1);
+      var depthScale = lerp(1, 0.22, easeInOut(depthNorm));
+      var orbitScale = (0.24 + orbitGrow * 0.18) * depthScale;
+      var scale = lerp(orbitScale, 1, lock);
+      var opacity = (0.28 + 0.72 * spawn) * (0.68 + 0.32 * lock) * lerp(1, 0.55, depthNorm * (1 - lock));
+      var titleOpacity = smoothstep(cfg.lockStart + 0.04, cfg.lockEnd - 0.08, p);
+      var bodyOpacity = smoothstep(cfg.lockStart + 0.12, cfg.lockEnd, p);
+      if (cw < 760) {
+        var mobileScale = lerp(0.2, 0.92, mobileReader);
+        scale = lerp(scale, mobileScale, mobileSettle);
+        opacity = Math.max(opacity, mobileSettle * lerp(0.42, 1, mobileReader));
+        titleOpacity *= mobileReader;
+        bodyOpacity *= mobileReader;
+      }
+      if (returnProgress > 0) {
+        var returnMiniScale = (0.13 + i * 0.008) * depthScale;
+        scale = lerp(scale, returnMiniScale, easeInOut(returnProgress));
+        opacity = lerp(opacity, 0.46 + (1 - depthNorm) * 0.18, returnProgress);
+        titleOpacity *= (1 - returnProgress);
+        bodyOpacity *= (1 - returnProgress);
+      }
+      var active = p >= cfg.lockStart && p <= cfg.lockEnd;
+
+      card.style.setProperty('--card-x', x.toFixed(1) + 'px');
+      card.style.setProperty('--card-y', y.toFixed(1) + 'px');
+      card.style.setProperty('--card-z', z.toFixed(1) + 'px');
+      card.style.setProperty('--card-rotate-x', rotX.toFixed(2) + 'deg');
+      card.style.setProperty('--card-rotate-y', rotY.toFixed(2) + 'deg');
+      card.style.setProperty('--card-rotate-z', rotZ.toFixed(2) + 'deg');
+      card.style.setProperty('--card-scale', scale.toFixed(3));
+      card.style.setProperty('--card-opacity', opacity.toFixed(3));
+      card.style.setProperty('--title-opacity', titleOpacity.toFixed(3));
+      card.style.setProperty('--body-opacity', bodyOpacity.toFixed(3));
+      card.style.setProperty('--rim-opacity', (0.2 + lock * 0.42 + (active ? 0.16 : 0)).toFixed(3));
+      card.style.setProperty('--card-z-index', String(10 + Math.round(lock * 20) + i));
+      card.classList.toggle('is-active', active);
+      card.classList.toggle('is-locked', lock > 0.985 && returnProgress < 0.08);
+      card.classList.toggle('is-orbiting', returnProgress > 0.04);
+
+      if (path) {
+        var ex = cx + x;
+        var ey = cy + y;
+        var bow = 48 + (1 - lock) * 130;
+        var c1x = cx + Math.cos(orbitAngle - cfg.dir * 0.72) * xzRadius * 0.32;
+        var c1y = cy + yOrbit * 0.45 + (z / Math.max(1, baseOrbit)) * 90;
+        var c2x = cx + x * 0.68 + Math.sin(orbitAngle) * bow;
+        var c2y = cy + y * 0.68 - Math.cos(orbitAngle) * bow + (z / Math.max(1, baseOrbit)) * 120;
+        path.setAttribute('d', 'M ' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ' C ' + c1x.toFixed(1) + ' ' + c1y.toFixed(1) + ' ' + c2x.toFixed(1) + ' ' + c2y.toFixed(1) + ' ' + ex.toFixed(1) + ' ' + ey.toFixed(1));
+        var draw = clamp((0.2 + lock * 0.8) * spawn, 0, 1);
+        path.style.setProperty('--path-offset', (1 - draw).toFixed(3));
+        path.style.setProperty('--path-opacity', (spawn * (0.16 + lock * 0.58 + (active ? 0.18 : 0) + returnProgress * 0.18)).toFixed(3));
+      }
+    }
+  }
 
   function updateScrollProgress() {
     var maxScroll = Math.max(1, document.body.scrollHeight - window.innerHeight);
     var galaxyStart = focusSection
-      ? Math.max(window.innerHeight, focusSection.offsetTop - window.innerHeight * 0.45)
+      ? Math.max(window.innerHeight, focusSection.offsetTop - window.innerHeight * 0.05)
       : maxScroll * 0.6;
-    var galaxyEnd = Math.max(galaxyStart + window.innerHeight * 0.8, maxScroll);
+    var galaxyEnd = focusSection
+      ? focusSection.offsetTop + focusSection.offsetHeight - window.innerHeight * 1.05
+      : maxScroll;
+    galaxyEnd = Math.max(galaxyStart + window.innerHeight * 0.8, galaxyEnd);
     if (window.scrollY <= galaxyStart) {
       scrollProg = galaxyStart > 0 ? window.scrollY / galaxyStart : 0;
     } else {
@@ -223,6 +434,7 @@
   window.addEventListener('scroll', updateScrollProgress, { passive: true });
   window.addEventListener('resize', updateScrollProgress, { passive: true });
   updateScrollProgress();
+  updateFocusConstellation();
 
   function render() {
     time += 0.016;
@@ -230,6 +442,7 @@
     // Galaxy phase progress (0 = sphere, 1 = full galaxy)
     var gPhase = Math.max(0, Math.min(1, scrollProg - 1));
     galaxyRot += 0.002 * gPhase;
+    updateFocusConstellation();
 
     // Shockwave at morph boundary
     var currentThird = Math.floor(scrollProg);

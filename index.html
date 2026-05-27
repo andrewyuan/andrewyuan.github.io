@@ -242,31 +242,60 @@
   </section>
 
   <!-- Focus -->
-  <section class="section" id="focus">
-    <div class="container">
-      <span class="section-label reveal">Focus</span>
-      <h2 class="section-heading reveal reveal-delay-1">What I think about.</h2>
-      <div class="focus-grid">
-        <article class="focus-card reveal">
-          <div class="focus-icon">&#x21BB;</div>
-          <h3>Self-Improving Agent Systems</h3>
-          <p>Agents that refine their own knowledge, context, prompts, and evaluation loops&mdash;carrying lessons forward instead of resetting every run.</p>
-        </article>
-        <article class="focus-card reveal reveal-delay-1">
-          <div class="focus-icon">&#x1F9E0;</div>
-          <h3>Cognitive Memory &amp; Context</h3>
-          <p>Designing persistent knowledge systems that track uncertainty, compress context, and let AI build a working model of the business over time.</p>
-        </article>
-        <article class="focus-card reveal reveal-delay-2">
-          <div class="focus-icon">&#x26A1;</div>
-          <h3>Enterprise Decision Intelligence</h3>
-          <p>Turning data, models, and workflows into regional decision infrastructure&mdash;fast, auditable, and close to the point of action.</p>
-        </article>
-        <article class="focus-card reveal reveal-delay-3">
-          <div class="focus-icon">&#x1F52D;</div>
-          <h3>Autonomous Intelligence at Scale</h3>
-          <p>Researching how enterprise knowledge, memory, tools, and self-learning loops can compound into AI systems that reason, act, and improve with less human steering.</p>
-        </article>
+  <section class="section focus-section" id="focus">
+    <div class="focus-stage">
+      <div class="container focus-stage-inner">
+        <div class="focus-header">
+          <span class="section-label reveal">Focus</span>
+          <h2 class="section-heading reveal reveal-delay-1">What I&rsquo;m Researching</h2>
+        </div>
+        <div class="focus-constellation" id="focus-constellation">
+          <svg class="focus-lines" aria-hidden="true" focusable="false">
+            <path class="focus-path focus-path-1" data-focus-path="0" pathLength="1"></path>
+            <path class="focus-path focus-path-2" data-focus-path="1" pathLength="1"></path>
+            <path class="focus-path focus-path-3" data-focus-path="2" pathLength="1"></path>
+            <path class="focus-path focus-path-4" data-focus-path="3" pathLength="1"></path>
+            <path class="focus-path focus-path-5" data-focus-path="4" pathLength="1"></path>
+            <path class="focus-path focus-path-6" data-focus-path="5" pathLength="1"></path>
+          </svg>
+          <div class="focus-sun-anchor" aria-hidden="true"></div>
+          <article class="focus-card" data-focus-card="0">
+            <div class="focus-icon">&#x1F9EC;</div>
+            <span class="focus-kicker">Thread 01</span>
+            <h3>Enterprise Knowledge Architecture</h3>
+            <p>The hard problem isn&rsquo;t storing what an organization knows &mdash; it&rsquo;s encoding <em>how</em> it thinks. Procedures, reasoning heuristics, exception patterns, the implicit logic a senior expert applies but never documents. Current approaches flatten this into vectors and lose the structure that makes it useful.</p>
+          </article>
+          <article class="focus-card" data-focus-card="1">
+            <div class="focus-icon">&#x1FA9E;</div>
+            <span class="focus-kicker">Thread 02</span>
+            <h3>Self-Evolving Intelligence</h3>
+            <p>Agents that don&rsquo;t just execute &mdash; they watch themselves work, detect where their reasoning broke down, and rewrite their own cognitive architecture. Not prompt tuning. Genuine metacognition: AI that develops judgment about when to apply which approach, and when to stop and say &lsquo;I need help.&rsquo;</p>
+          </article>
+          <article class="focus-card" data-focus-card="2">
+            <div class="focus-icon">&#x23F0;</div>
+            <span class="focus-kicker">Thread 03</span>
+            <h3>Temporal Reasoning &amp; Belief Decay</h3>
+            <p>AI treats knowledge as static. Enterprise reality: facts expire, policies shift, context changes quarterly. The unsolved problem &mdash; systems that track <em>when</em> they learned something, model how confidence degrades over time, and actively distrust their own stale beliefs before they cause harm.</p>
+          </article>
+          <article class="focus-card" data-focus-card="3">
+            <div class="focus-icon">&#x1F52D;</div>
+            <span class="focus-kicker">Thread 04</span>
+            <h3>Institutional Cognition Capture</h3>
+            <p>LLMs trained on the public internet produce generic thinking. The real edge is capturing reasoning that exists nowhere in writing &mdash; the heuristics a 20-year veteran applies intuitively, the decision patterns embedded in team dynamics, the strategic logic an organization has never articulated but acts on daily.</p>
+          </article>
+          <article class="focus-card" data-focus-card="4">
+            <div class="focus-icon">&#x1F4D0;</div>
+            <span class="focus-kicker">Thread 05</span>
+            <h3>The Evaluation Problem</h3>
+            <p>We can measure whether AI classifies correctly. We cannot measure whether it <em>thinks well</em>. For strategic reasoning, insight generation, decision support &mdash; there are no reliable metrics. If you can&rsquo;t evaluate whether your AI system is actually helping on hard problems, everything else is theater.</p>
+          </article>
+          <article class="focus-card" data-focus-card="5">
+            <div class="focus-icon">&#x1F310;</div>
+            <span class="focus-kicker">Thread 06</span>
+            <h3>Autonomous Task Orchestration</h3>
+            <p>Single agents hit walls. But the harder problem isn&rsquo;t coordination &mdash; it&rsquo;s <em>trust negotiation</em>. When specialist agents disagree, who arbitrates? When one agent&rsquo;s output is another&rsquo;s input, who validates the handoff? Building reliable multi-agent systems requires solving the same organizational trust problems that make human teams hard.</p>
+          </article>
+        </div>
       </div>
     </div>
   </section>
