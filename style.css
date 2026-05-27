@@ -811,3 +811,19 @@ nav, .hero, .section, .footer { position: relative; z-index: 3; }
   .focus-card h3     { font-size: 0.82rem; }
   .focus-card p      { font-size: 0.58rem; line-height: 1.28; }
 }
+
+/* Phone portrait-ish aspect ratios: prioritize readability for long research copy */
+@media (max-width: 900px) and (max-aspect-ratio: 10/16) {
+  #focus             { min-height: 760vh; }
+  .focus-header      { top: clamp(3rem, 6vh, 4.2rem); max-width: min(92vw, 420px); }
+  .focus-card        { width: min(92vw, 390px); min-height: 360px; padding: 1rem; }
+  .focus-kicker      { font-size: 0.56rem; margin-bottom: 0.36rem; }
+  .focus-card h3     { font-size: 0.98rem; line-height: 1.24; margin-bottom: 0.58rem; }
+  .focus-card p      { font-size: 0.78rem; line-height: 1.5; }
+}
+
+@media (max-width: 900px) and (max-aspect-ratio: 10/16) and (max-height: 700px) {
+  .focus-card        { min-height: 330px; padding: 0.92rem; }
+  .focus-card h3     { font-size: 0.9rem; }
+  .focus-card p      { font-size: 0.72rem; line-height: 1.42; }
+}
