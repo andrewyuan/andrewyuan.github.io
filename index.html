@@ -1,339 +1,347 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Andrew Yuan &mdash; Head of Decision Science</title>
-  <meta name="description" content="Andrew Yuan &mdash; Head of Decision Science, Asia Pacific. Building AI systems that reason, not just retrieve." />
-  <meta property="og:title" content="Andrew Yuan &mdash; Head of Decision Science" />
-  <meta property="og:description" content="Building AI systems that reason, not just retrieve." />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://andrewyuan.github.io/" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Andrew Yuan</title>
+<meta name="description" content="Andrew Yuan leads Data Science & AI for Asia Pacific at Merck Sharp & Dohme (MSD) in Singapore, and builds AI products people use.">
+<meta property="og:title" content="Andrew Yuan">
+<meta property="og:description" content="I lead AI teams, and I still build the products.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://andrewyuan.github.io/">
+<meta property="og:image" content="https://andrewyuan.github.io/img/site/tenfold.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  executive, plain and exact: a central bank bulletin, not a portfolio reel
+   IDEA   a research bulletin: findings stated as headlines, evidence drawn as true charts
+   PICTURE the three live products as real browser windows, full width, in the first screen
+   COLOUR white ground, ink #14161a, deep teal #0b5d63, rule grey; night #0d1416
+   TYPE   Libre Caslon Text for headlines and figures, Inter for text
+   LAYOUT title across the top, three product windows beneath; on a phone they stack under the title */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e8eeee);--mute:light-dark(#545a61,#9fb0b2);--rule:light-dark(#dfe3e6,#24343a);--soft:light-dark(#f2f6f6,#132024);--teal:light-dark(#0b5d63,#5fc4c9);--deep:#0b5d63;--on:#f3fbfb}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3,.fig-n{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(36px,5.6vw,68px)}
+h2{font-size:clamp(30px,3.6vw,44px)}
+h3{font-size:22px;line-height:1.2}
+p{margin:0}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(40px,6vw,96px) max(5vw,16px)}
+.rule{border-top:1px solid var(--rule)}
+.lede{font-size:clamp(17px,1.5vw,19px);color:var(--mute);max-width:62ch}
+.lede strong{color:var(--ink);font-weight:600}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;border:1px solid var(--ink);text-decoration:none;font-weight:500;font-size:15px;transition:background .2s,color .2s}
+.btn:hover{background:var(--ink);color:var(--bg)}
+.btn.solid{background:var(--teal);border-color:var(--teal);color:var(--bg)}
+.btn.solid:hover{filter:brightness(1.1)}
+a:focus-visible,.btn:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+/* nav */
+.nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
+.nav .wrap{display:flex;align-items:center;gap:24px;padding:0 max(5vw,16px);height:64px;max-width:none}
+.mark{font-family:"Libre Caslon Text",Georgia,serif;font-size:20px;text-decoration:none;white-space:nowrap;margin-right:auto}
+.links{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none}
+.links a{text-decoration:none;color:var(--mute);font-size:15px;white-space:nowrap;padding:10px 0}
+.links a:hover{color:var(--ink)}
+.nav .btn{min-height:38px;padding:0 16px;font-size:14px}
+/* hero */
+.hero{padding-bottom:clamp(36px,5vw,72px)}
+.hero-top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:end}
+.hero-top h1{max-width:13em}
+.hero-side{display:grid;gap:22px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,32px);margin-top:clamp(36px,5vw,64px)}
+.prod{display:flex;flex-direction:column;gap:16px;text-decoration:none}
+.win{border-radius:12px;overflow:hidden;background:#0f1418;border:1px solid light-dark(#cfd6da,#2d4048);box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 18px 40px -24px rgba(11,40,48,.55);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.bar{display:flex;align-items:center;gap:6px;height:30px;padding:0 12px;background:#1b2328;color:#8fa1a7;font-size:12px}
+.bar i{width:9px;height:9px;border-radius:50%;background:#3a474e;flex:none}
+.bar span{margin-left:10px;background:#0f1418;border-radius:6px;padding:2px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.win img{aspect-ratio:16/10;object-fit:cover;object-position:top left;width:100%;height:auto}
+.prod:hover .win{transform:translateY(-6px)}
+.prod:nth-child(2){margin-top:clamp(0px,3vw,40px)}
+.live{font-family:Inter,system-ui,sans-serif;letter-spacing:0;display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--teal);font-weight:600}
+.live::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 20%,transparent)}
+.prod h3{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.prod p{color:var(--mute);margin-top:6px}
+.go{font-weight:500;font-size:15px;color:var(--teal);margin-top:2px}
+@media (prefers-reduced-motion:no-preference){.prod{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}.prod:nth-child(2){animation-delay:.12s}.prod:nth-child(3){animation-delay:.24s}}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+/* section head */
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,64px);align-items:end;margin-bottom:clamp(28px,4vw,52px)}
+/* cases */
+.cases{display:grid;gap:0}
+.case{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.2fr);gap:clamp(24px,5vw,72px);padding:clamp(28px,3.5vw,44px) 0;border-top:1px solid var(--rule)}
+.case:last-child{border-bottom:1px solid var(--rule)}
+.where{font-size:14px;color:var(--mute);margin-bottom:10px}
+.fig-n{font-size:clamp(44px,6vw,76px);color:var(--teal);margin:18px 0 4px;white-space:nowrap}
+.fig-l{color:var(--mute);font-size:15px}
+.pa{display:grid;gap:14px}
+.pa b{display:block;font-size:14px;font-weight:600;margin-bottom:2px}
+.pa p{color:var(--mute)}
+.chart{margin-top:20px;display:grid;gap:10px;max-width:440px}
+.row{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.2em;align-items:center;gap:12px;font-size:14px}
+.row .t{height:14px;border-radius:3px;background:var(--soft)}
+.row .t i{display:block;height:100%;border-radius:3px;background:color-mix(in srgb,var(--mute) 45%,transparent)}
+.row.now .t i{background:var(--teal)}
+.row .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.chips span{border:1px solid var(--rule);border-radius:8px;padding:8px 12px;font-size:14px;color:var(--mute)}
+.chips b{color:var(--ink);font-weight:600}
+/* notes */
+.notes-band{background:var(--soft)}
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+.note{background:var(--bg);border:1px solid var(--rule);border-radius:14px;padding:clamp(24px,3vw,40px);display:grid;gap:16px;align-content:start}
+.note p{color:var(--mute);max-width:62ch}
+.note .pull{font-family:"Libre Caslon Text",Georgia,serif;font-style:italic;color:var(--ink);font-size:19px;line-height:1.45}
+.decay{display:flex;align-items:flex-end;gap:5px;height:56px;margin-top:4px}
+.decay i{flex:1;background:var(--teal);border-radius:2px 2px 0 0}
+.decay-l{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+/* about */
+.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px)}
+.about .copy{display:grid;gap:16px;align-content:start}
+.about .copy p{color:var(--mute)}
+.about .copy strong{color:var(--ink);font-weight:600}
+.line{margin-top:clamp(32px,4vw,52px)}
+.track{display:flex;height:46px;border-radius:8px;overflow:hidden;background:var(--soft)}
+.track i{display:block;height:100%;border-right:2px solid var(--bg)}
+.axis{position:relative;height:22px;font-size:13px;color:var(--mute);margin-top:8px;font-variant-numeric:tabular-nums}.axis span{position:absolute;top:0}.axis span:not(:first-child):not(:last-child){transform:translateX(-50%)}
+.legend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:22px}
+.legend div{border-top:3px solid var(--c);padding-top:10px;font-size:14px;color:var(--mute)}
+.legend b{display:block;color:var(--ink);font-weight:600;font-size:15px}
+.honors{list-style:none;margin:0;padding:0}
+.honors li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:16px 0;border-top:1px solid var(--rule)}
+.honors li:last-child{border-bottom:1px solid var(--rule)}
+.honors b{font-weight:600}
+.honors span{color:var(--mute);font-size:15px;grid-column:1/-1}
+.honors em{font-style:normal;color:var(--mute);font-size:14px;white-space:nowrap}
+.more{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:22px;font-size:15px}
+.more a{color:var(--teal);font-weight:500;text-decoration:none}
+.more a:hover{text-decoration:underline}
+/* contact */
+.contact{background:var(--deep);color:var(--on)}
+.contact .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:end}
+.contact p{color:#bfe1e2;margin-top:16px;max-width:52ch}
+.contact .btn{border-color:#bfe1e2;color:var(--on)}
+.contact .btn:hover{background:var(--on);color:var(--deep)}
+.contact .btn.solid{background:var(--on);color:var(--deep);border-color:var(--on)}
+.addr{display:grid;gap:6px;font-size:15px;color:#bfe1e2;margin-top:18px}
+.addr a{color:var(--on)}
+footer{background:var(--deep);color:#9cc8ca;font-size:14px;border-top:1px solid #2a777c}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:20px max(5vw,16px);max-width:none}
+@media (max-width:900px){.hero-top,.head,.case,.about,.contact .wrap{grid-template-columns:minmax(0,1fr)}.prod:nth-child(2){margin-top:0}.legend{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.shelf{grid-template-columns:minmax(0,1fr)}.notes{grid-template-columns:minmax(0,1fr)}.links{display:none}}
+</style>
 </head>
-<body>
+<body id="top">
 
-  <!-- 3D Particle Canvas fixed z-index 0 -->
-  <canvas id="particle-canvas"></canvas>
+<nav class="nav" aria-label="Main">
+  <div class="wrap">
+    <a class="mark" href="#top">Andrew Yuan</a>
+    <div class="links">
+      <a href="#built">Built</a><a href="#work">Work</a><a href="#notes">Notes</a><a href="#about">About</a>
+    </div>
+    <a class="btn" href="#contact">Contact</a>
+  </div>
+</nav>
 
-  <!-- Film grain overlay -->
-  <div class="grain" aria-hidden="true"></div>
+<header class="band hero" id="built">
+  <div class="wrap">
+    <div class="hero-top">
+      <h1>I lead AI teams, and I still build the products myself.</h1>
+      <div class="hero-side">
+        <p class="lede">I'm Andrew Yuan, <strong>Head of Data Science &amp; AI, Asia Pacific at Merck Sharp &amp; Dohme (MSD)</strong> in Singapore. For twenty years I've turned data into decisions in São Paulo, New York and Singapore. Below are three products I designed, built and run in public.</p>
+        <div class="cta">
+          <a class="btn solid" href="#work">How I work</a>
+          <a class="btn" href="cv/Andrew-Yuan-CV.pdf">Download CV</a>
+        </div>
+      </div>
+    </div>
 
-  <!-- Vignette overlay -->
-  <div class="vignette" aria-hidden="true"></div>
-
-  <!-- Navigation hidden until scrollY > 50vh -->
-  <nav class="nav" id="nav">
-    <div class="nav-inner">
-      <a href="#" class="nav-logo">
-        <img src="img/tenfold.png" alt="TenFold" />
+    <div class="shelf">
+      <a class="prod" href="https://tenfold-ai.com/" target="_blank" rel="noopener">
+        <div class="win"><div class="bar"><i></i><i></i><i></i><span>tenfold-ai.com</span></div><img src="img/site/tenfold.jpg" alt="TenFold market scan showing equity cards with analyst upside, price trends and strategy tags" width="1400" height="799"></div>
+        <div>
+          <h3>TenFold <span class="live">Live</span></h3>
+          <p>Equity research that used to take about two weeks, produced in under five minutes. Multi-pass LLM analysis, valuation models and quality gates across 500+ equities.</p>
+        </div>
+        <span class="go">Open TenFold →</span>
       </a>
-      <ul class="nav-links" id="nav-links">
-        <li><a href="#work">Work</a></li>
-        <li><a href="#about">About</a></li>
-        <li><a href="#focus">Focus</a></li>
-        <li><a href="#connect">Connect</a></li>
-      </ul>
+      <a class="prod" href="https://yieldcentralsg.tenfold-ai.com/" target="_blank" rel="noopener">
+        <div class="win"><div class="bar"><i></i><i></i><i></i><span>yieldcentralsg.tenfold-ai.com</span></div><img src="img/site/yieldcentral.jpg" alt="Yield Central SG table comparing Singapore savings, bond and income instruments by yield range" width="1312" height="918"></div>
+        <div>
+          <h3>Yield Central SG <span class="live">Live</span></h3>
+          <p>Every yield in Singapore in one table: 37 instruments across 5 categories, with yield ranges, setup effort and risk side by side. AI agents gather the rates from bank websites and live APIs.</p>
+        </div>
+        <span class="go">Open Yield Central →</span>
+      </a>
+      <a class="prod" href="https://healthshieldsg.tenfold-ai.com/" target="_blank" rel="noopener">
+        <div class="win"><div class="bar"><i></i><i></i><i></i><span>healthshieldsg.tenfold-ai.com</span></div><img src="img/site/healthshield.jpg" alt="HealthShield SG walkthrough comparing four Singapore health plan types over a hospital map" width="1400" height="760"></div>
+        <div>
+          <h3>HealthShield SG <span class="live">Live</span></h3>
+          <p>A walkthrough of Singapore's Integrated Shield Plans. Compare all four plan types with a live bill breakdown and a map of the hospitals each one lets you use.</p>
+        </div>
+        <span class="go">Open HealthShield →</span>
+      </a>
     </div>
-  </nav>
+  </div>
+</header>
 
-  <!-- Hero -->
-  <section class="hero" id="hero">
-    <div class="hero-content">
-      <p class="hero-role">Head of Decision Science, Asia Pacific</p>
-      <h1 class="hero-name">Andrew Yuan</h1>
-      <p class="hero-tagline">
-        <span id="hero-typed"></span><span class="typed-cursor" aria-hidden="true"></span>
-      </p>
-      <div class="hero-stats">
-        <div class="stat-item">
-          <span class="stat-num">3</span>
-          <span class="stat-label">Continents</span>
-        </div>
-        <div class="stat-divider" aria-hidden="true"></div>
-        <div class="stat-item">
-          <span class="stat-num">12</span>
-          <span class="stat-label">Markets</span>
-        </div>
-        <div class="stat-divider" aria-hidden="true"></div>
-        <div class="stat-item">
-          <span class="stat-num">1</span>
-          <span class="stat-label">Patent</span>
-        </div>
-      </div>
-      <div class="hero-cta">
-        <a href="#work" class="btn btn-primary">See my work</a>
-        <a href="#connect" class="btn btn-ghost">Get in touch</a>
-      </div>
+<section class="band rule" id="work">
+  <div class="wrap">
+    <div class="head">
+      <h2>Inside large organizations, the job is getting AI into daily use.</h2>
+      <p class="lede">Three problems from my work in pharma and banking. Client names are left out; the numbers are from the delivered work.</p>
     </div>
-    <div class="hero-scroll-indicator" aria-hidden="true"></div>
-  </section>
 
-  <!-- Work -->
-  <section class="section" id="work">
-    <div class="container">
-      <div class="section-header">
-        <span class="section-label reveal">Selected Work</span>
-        <h2 class="section-heading reveal reveal-delay-1">From prototype to production.</h2>
-        <p class="section-sub reveal reveal-delay-2">Live AI products, interactive visualizations, and published research.</p>
-      </div>
-
-      <!-- Primary stacked projects -->
-      <div class="project-featured">
-
-        <a href="https://tenfold-ai.com/" target="_blank" rel="noopener noreferrer" class="project-card reveal">
-          <div class="project-card-img">
-            <img src="img/Screenshot%202026-03-17%20233614.png" alt="TenFold deep equity research platform" loading="lazy" />
-          </div>
-          <div class="project-card-body">
-            <div class="project-tags">
-              <span class="badge-live">&#x2022; Live</span>
-              <span class="project-category">GenAI &middot; Equity Research</span>
-            </div>
-            <h3>TenFold &mdash; Deep Equity Research</h3>
-            <p>An AI-powered equity research platform generating deep market scans with strategy classifications, analyst upside, and multi-factor scoring&mdash;fully automated.</p>
-            <span class="project-link">Visit tenfold-ai.com &rarr;</span>
-          </div>
-        </a>
-
-        <a href="https://yieldcentralsg.tenfold-ai.com/" target="_blank" rel="noopener noreferrer" class="project-card reveal">
-          <div class="project-card-img">
-            <img src="img/yieldcentral.png" alt="Yield Central SG every yield in Singapore one table" loading="lazy" />
-          </div>
-          <div class="project-card-body">
-            <div class="project-tags">
-              <span class="badge-live">&#x2022; Live</span>
-              <span class="project-category">FinTech &middot; Singapore</span>
-            </div>
-            <h3>Yield Central SG</h3>
-            <p>Every yield instrument in Singapore in one table. Compare 37 instruments across 5 categories with yield ranges, setup complexity, and risk profiles.</p>
-            <span class="project-link">Visit yieldcentralsg.tenfold-ai.com &rarr;</span>
-          </div>
-        </a>
-
-        <a href="https://healthshieldsg.tenfold-ai.com/" target="_blank" rel="noopener noreferrer" class="project-card reveal">
-          <div class="project-card-img">
-            <img src="img/healthshield.png" alt="HealthShield SG Singapore health insurance plan comparison" loading="lazy" />
-          </div>
-          <div class="project-card-body">
-            <div class="project-tags">
-              <span class="badge-live">&#x2022; Live</span>
-              <span class="project-category">HealthTech &middot; Singapore</span>
-            </div>
-            <h3>HealthShield SG</h3>
-            <p>A walkthrough simulator for Singapore&rsquo;s Integrated Shield Plan. Compare all four plan tiers with real-time bill breakdowns and hospital access maps.</p>
-            <span class="project-link">Visit healthshieldsg.tenfold-ai.com &rarr;</span>
-          </div>
-        </a>
-
-        <a href="projects/world-history/" class="project-card reveal">
-          <div class="project-card-img">
-            <img src="img/Rivers%20of%20Civilization.png" alt="Rivers of Civilization interactive world history timeline" loading="lazy" />
-          </div>
-          <div class="project-card-body">
-            <div class="project-tags">
-              <span class="project-category">Interactive &middot; World History</span>
-            </div>
-            <h3>Rivers of Civilization</h3>
-            <p>Civilizations rendered as rivers that converge, diverge, and reshape the map of human progress across time and geography.</p>
-            <span class="project-link">Explore &rarr;</span>
-          </div>
-        </a>
-
-        <a href="projects/fifa/FWC2018_prediction.html" class="project-card reveal">
-          <div class="project-card-img">
-            <img src="img/FWC2018.png" alt="2018 FIFA World Cup Prediction" loading="lazy" />
-          </div>
-          <div class="project-card-body">
-            <div class="project-tags">
-              <span class="project-category">D3.js &middot; Machine Learning</span>
-            </div>
-            <h3>2018 FIFA World Cup Prediction</h3>
-            <p>Predicting World Cup Russia with ML models and tournament simulations. Full interactive visualization with real-time probability updates.</p>
-            <span class="project-link">Explore &rarr;</span>
-          </div>
-        </a>
-
-      </div>
-
-      <!-- Secondary 3-column grid -->
-      <div class="project-secondary">
-
-        <a href="projects/fifa/EDAV-project.html" class="project-card project-card-sm reveal">
-          <div class="project-card-img">
-            <img src="img/datavis3.png" alt="2014 FIFA World Cup Prediction" loading="lazy" />
-          </div>
-          <div class="project-card-body">
-            <div class="project-tags">
-              <span class="badge-economist">&#x2022; The Economist</span>
-              <span class="project-category">D3.js</span>
-            </div>
-            <h3>2014 FIFA World Cup Prediction</h3>
-            <p>Simulating every possible outcome to predict the winner. Featured by The Economist&rsquo;s Daily Chart.</p>
-            <span class="project-link">Explore &rarr;</span>
-          </div>
-        </a>
-
-        <a href="projects/fifa/methodology.html" class="project-card project-card-sm reveal reveal-delay-1">
-          <div class="project-card-img">
-            <img src="img/PredictiveModeling.png" alt="Predictive modeling methodology" loading="lazy" />
-          </div>
-          <div class="project-card-body">
-            <div class="project-tags">
-              <span class="project-category">Methodology &middot; Statistics</span>
-            </div>
-            <h3>Predictive Modeling</h3>
-            <p>The estimation methodology behind the predictions&mdash;logistic regression, naive Bayes, and probability modeling.</p>
-            <span class="project-link">View &rarr;</span>
-          </div>
-        </a>
-
-        <a href="projects/fifa/EDAV-assignment2.html" class="project-card project-card-sm reveal reveal-delay-2">
-          <div class="project-card-img">
-            <img src="img/datavis2.png" alt="Machine learning match outcome model" loading="lazy" />
-          </div>
-          <div class="project-card-body">
-            <div class="project-tags">
-              <span class="project-category">Machine Learning &middot; D3.js</span>
-            </div>
-            <h3>Match Outcome Modeling</h3>
-            <p>Modeling international soccer match outcomes with logistic regression and exploratory data analysis.</p>
-            <span class="project-link">View &rarr;</span>
-          </div>
-        </a>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- About -->
-  <section class="section" id="about">
-    <div class="container">
-      <span class="section-label reveal">About</span>
-      <h2 class="section-heading reveal reveal-delay-1">Data &rarr; Decisions.<br>That&rsquo;s the whole job.</h2>
-      <div class="about-grid reveal reveal-delay-2">
-        <div class="about-text-col">
-          <p>Three continents, multiple industries&mdash;from <strong>banking systems in S&atilde;o Paulo</strong> to <strong>ML models on Wall Street</strong> to <strong>decision science across Asia Pacific</strong>. I&rsquo;ve spent my career at the intersection of data and the decisions organizations can&rsquo;t afford to get wrong.</p>
-          <p>Right now I&rsquo;m focused on what comes after traditional AI: systems that <strong>maintain persistent knowledge</strong>, reason about scenarios, and help organizations think better. Patent holder, MIT-credentialed, and the person whose World Cup prediction model ended up in <em>The Economist</em>.</p>
+    <div class="cases">
+      <article class="case">
+        <div>
+          <p class="where">Merck Sharp &amp; Dohme (MSD), Asia Pacific · 2025–26</p>
+          <h3>Agents that do the reporting, so people can do the thinking</h3>
+          <p class="fig-n">20,000+</p>
+          <p class="fig-l">hours a year saved by automation, worth about $2M</p>
         </div>
-        <div class="about-metrics">
-          <div class="metric-card">
-            <span class="metric-num">30<span class="metric-plus">+</span></span>
-            <span class="metric-label">Data Scientists &amp; Engineers</span>
-          </div>
-          <div class="metric-card">
-            <span class="metric-num">12</span>
-            <span class="metric-label">Markets Covered</span>
-          </div>
-          <div class="metric-card">
-            <span class="metric-num">3</span>
-            <span class="metric-label">Continents</span>
-          </div>
-          <div class="metric-card">
-            <span class="metric-num">1</span>
-            <span class="metric-label">Patent Granted</span>
+        <div class="pa">
+          <div><b>Problem</b><p>Finance, commercial and onboarding teams spent days each month gathering, checking and rewriting the same information by hand.</p></div>
+          <div><b>What I built</b><p>A GenAI knowledge platform (FastAPI, LangChain, knowledge graphs, state-aware agents with critique loops) and an autonomous browser-agent framework, then took prototypes into production Copilot Studio agents.</p></div>
+          <div><b>Result</b><p>Finance reporting assistants now run each month, a four-agent memo suite supports Managing Directors, and an onboarding assistant went live on 12,900 files.</p></div>
+          <div class="chips"><span><b>~4 days</b> a month saved in Finance</span><span><b>95%</b> first-run accuracy</span><span><b>6 days</b> to build onboarding assistant</span></div>
+        </div>
+      </article>
+
+      <article class="case">
+        <div>
+          <p class="where">Merck Sharp &amp; Dohme (MSD), Korea and Vietnam · 2025–26</p>
+          <h3>Forecasts that keep themselves up to date</h3>
+          <p class="fig-n">24% → 7%</p>
+          <p class="fig-l">forecast error on Vietnam HPV vaccine demand</p>
+          <div class="chart" aria-label="Forecast error before and after">
+            <div class="row"><span>Before</span><div class="t"><i style="width:100%"></i></div><span class="v">24%</span></div>
+            <div class="row now"><span>After</span><div class="t"><i style="width:29%"></i></div><span class="v">7%</span></div>
           </div>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Focus -->
-  <section class="section focus-section" id="focus">
-    <div class="focus-stage">
-      <div class="container focus-stage-inner">
-        <div class="focus-header">
-          <span class="section-label reveal">Focus</span>
-          <h2 class="section-heading reveal reveal-delay-1">What I&rsquo;m Researching</h2>
+        <div class="pa">
+          <div><b>Problem</b><p>Demand forecasts were rebuilt by hand and drifted between cycles, so supply and launch plans rested on stale numbers.</p></div>
+          <div><b>What I built</b><p>A self-updating deep-learning forecast for 12 products in Korea, and a rebuilt model for HPV vaccine demand in Vietnam.</p></div>
+          <div><b>Result</b><p>94.8% accuracy across the 12 Korea products, and Vietnam's forecast error cut from 24% to 7%.</p></div>
+          <div class="chips"><span><b>94.8%</b> accuracy, 12 Korea products</span><span><b>310</b> automated data pipelines run across the region</span></div>
         </div>
-        <div class="focus-constellation" id="focus-constellation">
-          <svg class="focus-lines" aria-hidden="true" focusable="false">
-            <path class="focus-path focus-path-1" data-focus-path="0" pathLength="1"></path>
-            <path class="focus-path focus-path-2" data-focus-path="1" pathLength="1"></path>
-            <path class="focus-path focus-path-3" data-focus-path="2" pathLength="1"></path>
-            <path class="focus-path focus-path-4" data-focus-path="3" pathLength="1"></path>
-            <path class="focus-path focus-path-5" data-focus-path="4" pathLength="1"></path>
-            <path class="focus-path focus-path-6" data-focus-path="5" pathLength="1"></path>
-          </svg>
-          <div class="focus-sun-anchor" aria-hidden="true"></div>
-          <article class="focus-card" data-focus-card="0">
-            <div class="focus-icon">&#x1F9EC;</div>
-            <span class="focus-kicker">Thread 01</span>
-            <h3>Enterprise Knowledge Architecture</h3>
-            <p>The hard problem isn&rsquo;t storing what an organization knows &mdash; it&rsquo;s encoding <em>how</em> it thinks. Procedures, reasoning heuristics, exception patterns, the implicit logic a senior expert applies but never documents. Current approaches flatten this into vectors and lose the structure that makes it useful.</p>
-          </article>
-          <article class="focus-card" data-focus-card="1">
-            <div class="focus-icon">&#x1FA9E;</div>
-            <span class="focus-kicker">Thread 02</span>
-            <h3>Self-Evolving Intelligence</h3>
-            <p>Agents that don&rsquo;t just execute &mdash; they watch themselves work, detect where their reasoning broke down, and rewrite their own cognitive architecture. Not prompt tuning. Genuine metacognition: AI that develops judgment about when to apply which approach, and when to stop and say &lsquo;I need help.&rsquo;</p>
-          </article>
-          <article class="focus-card" data-focus-card="2">
-            <div class="focus-icon">&#x23F0;</div>
-            <span class="focus-kicker">Thread 03</span>
-            <h3>Temporal Reasoning &amp; Belief Decay</h3>
-            <p>AI treats knowledge as static. Enterprise reality: facts expire, policies shift, context changes quarterly. The unsolved problem &mdash; systems that track <em>when</em> they learned something, model how confidence degrades over time, and actively distrust their own stale beliefs before they cause harm.</p>
-          </article>
-          <article class="focus-card" data-focus-card="3">
-            <div class="focus-icon">&#x1F52D;</div>
-            <span class="focus-kicker">Thread 04</span>
-            <h3>Institutional Cognition Capture</h3>
-            <p>LLMs trained on the public internet produce generic thinking. The real edge is capturing reasoning that exists nowhere in writing &mdash; the heuristics a 20-year veteran applies intuitively, the decision patterns embedded in team dynamics, the strategic logic an organization has never articulated but acts on daily.</p>
-          </article>
-          <article class="focus-card" data-focus-card="4">
-            <div class="focus-icon">&#x1F4D0;</div>
-            <span class="focus-kicker">Thread 05</span>
-            <h3>The Evaluation Problem</h3>
-            <p>We can measure whether AI classifies correctly. We cannot measure whether it <em>thinks well</em>. For strategic reasoning, insight generation, decision support &mdash; there are no reliable metrics. If you can&rsquo;t evaluate whether your AI system is actually helping on hard problems, everything else is theater.</p>
-          </article>
-          <article class="focus-card" data-focus-card="5">
-            <div class="focus-icon">&#x1F310;</div>
-            <span class="focus-kicker">Thread 06</span>
-            <h3>Autonomous Task Orchestration</h3>
-            <p>Single agents hit walls. But the harder problem isn&rsquo;t coordination &mdash; it&rsquo;s <em>trust negotiation</em>. When specialist agents disagree, who arbitrates? When one agent&rsquo;s output is another&rsquo;s input, who validates the handoff? Building reliable multi-agent systems requires solving the same organizational trust problems that make human teams hard.</p>
-          </article>
+      </article>
+
+      <article class="case">
+        <div>
+          <p class="where">KPMG US, for a global investment bank · New York</p>
+          <h3>Fewer false alarms in financial-crime surveillance</h3>
+          <p class="fig-n">−36%</p>
+          <p class="fig-l">false alerts for a global investment bank</p>
+          <div class="chart" aria-label="False alerts indexed to 100 before the change">
+            <div class="row"><span>Before</span><div class="t"><i style="width:100%"></i></div><span class="v">100</span></div>
+            <div class="row now"><span>After</span><div class="t"><i style="width:64%"></i></div><span class="v">64</span></div>
+          </div>
         </div>
+        <div class="pa">
+          <div><b>Problem</b><p>Surveillance analysts were buried in false alerts on trade and market activity, slowing down the reviews that mattered.</p></div>
+          <div><b>What I built</b><p>NLP pattern recognition and statistical models on terabytes of trade and market data in Apache Spark, to separate real risk from noise.</p></div>
+          <div><b>Result</b><p>False alerts fell by 36%, so analysts could spend their time on the cases that mattered.</p></div>
+          <div class="chips"><span><b>Terabytes</b> of trade and market data</span><span><b>Apache Spark</b> at scale</span></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band notes-band" id="notes">
+  <div class="wrap">
+    <div class="head">
+      <h2>Two ideas that shape how I build</h2>
+      <p class="lede">Short notes from practice. They're why my systems have quality gates and dated facts.</p>
+    </div>
+    <div class="notes">
+      <article class="note">
+        <h3>If you can't evaluate it, it's theater</h3>
+        <p class="pull">We can measure whether AI classifies correctly. We can't yet measure whether it thinks well.</p>
+        <p>For strategy, insight and decision support, there are no reliable metrics. So teams ship demos that impress in a meeting and then quietly fail in use. If you can't tell whether your AI system is helping on hard problems, everything else is theater.</p>
+        <p>My rule is to decide how we'll know it helped before we build it. In practice that means critique loops, an independent quality gate, LLM-as-judge checks against a human-scored sample, and a person who owns the sign-off.</p>
+      </article>
+      <article class="note">
+        <h3>Knowledge has a shelf life</h3>
+        <p class="pull">AI treats knowledge as static. In a company, facts expire, policies shift and context changes every quarter.</p>
+        <div>
+          <div class="decay" aria-hidden="true"><i style="height:100%"></i><i style="height:86%"></i><i style="height:74%"></i><i style="height:63%"></i><i style="height:54%"></i><i style="height:46%"></i><i style="height:39%"></i><i style="height:33%"></i><i style="height:28%"></i><i style="height:24%"></i><i style="height:20%"></i><i style="height:17%"></i></div>
+          <div class="decay-l"><span>Confidence when learned</span><span>12 months later</span></div>
+        </div>
+        <p>A useful system tracks when it learned something, models how its confidence should fade, and distrusts its own stale beliefs before they cause harm. The design rule I take from this: every fact carries its source and its date, and the agent checks freshness before it answers.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="about">
+  <div class="wrap">
+    <div class="about">
+      <div class="copy">
+        <h2>About</h2>
+        <p>I head Data Science &amp; AI for Asia Pacific at <strong>Merck Sharp &amp; Dohme (MSD)</strong> in Singapore, across 12 markets. I set the operating model, review board and quality standards, and I design and build the platforms myself.</p>
+        <p>Before MSD I was a Director in <strong>KPMG's</strong> Analytics &amp; AI/ML Center of Excellence, first in New York and then in Singapore, leading a 15-person team and work for global banks, technology firms and life sciences companies. I started at <strong>Accenture</strong> in São Paulo, running technology programs for Brazil's major financial institutions.</p>
+        <p>I studied computer science at the Universidade de São Paulo, data science at Columbia, and finance through MIT's MicroMasters. I work in English and Portuguese, and I'm a Singapore PR.</p>
+      </div>
+      <div>
+        <h3>Recognition</h3>
+        <ul class="honors" style="margin-top:14px">
+          <li><b><a href="https://patents.google.com/patent/US11556510" target="_blank" rel="noopener">US Patent 11,556,510</a></b><em>KPMG US</em><span>Inventor of a machine-learning data enrichment and root-cause analysis method.</span></li>
+          <li><b><a href="projects/fifa/EDAV-project.html">Published in The Economist</a></b><em>2014</em><span>My FIFA World Cup prediction model won the Sporting Intelligence contest and ran in The Economist.</span></li>
+          <li><b>1st place, KPMG US Analytics Hackathon</b><em>2015</em><span>Lighthouse Analytics, KPMG US.</span></li>
+          <li><b>MITx MicroMasters in Finance</b><em>2021–23</em><span>Massachusetts Institute of Technology, average score 86%.</span></li>
+          <li><b>Columbia University, Data Science</b><em>2013–14</em><span>Professional Certificate, full time, GPA 3.92.</span></li>
+        </ul>
       </div>
     </div>
-  </section>
 
-  <!-- Connect -->
-  <section class="section connect-section" id="connect">
-    <div class="container">
-      <div class="connect-divider reveal"></div>
-      <h2 class="section-heading reveal reveal-delay-1">Let&rsquo;s build something.</h2>
-      <div class="connect-links reveal reveal-delay-3">
-        <a href="https://www.linkedin.com/in/andrewgky" target="_blank" rel="noopener noreferrer" class="connect-btn">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
-          </svg>
-          LinkedIn
-        </a>
-        <a href="https://github.com/andrewyuan" target="_blank" rel="noopener noreferrer" class="connect-btn">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
-          </svg>
-          GitHub
-        </a>
-        <a href="mailto:andrew.gk.yuan@gmail.com" class="connect-btn">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
-          </svg>
-          Email
-        </a>
+    <div class="line" aria-label="Career timeline, 2004 to today">
+      <div class="track">
+        <i style="width:42.1%;background:color-mix(in srgb,var(--teal) 28%,var(--soft))" title="Accenture, São Paulo"></i>
+        <i style="width:3.9%;background:color-mix(in srgb,var(--teal) 14%,var(--soft))" title="Columbia, New York"></i>
+        <i style="width:36.4%;background:color-mix(in srgb,var(--teal) 55%,var(--soft))" title="KPMG US, New York"></i>
+        <i style="width:9.2%;background:color-mix(in srgb,var(--teal) 75%,var(--soft))" title="KPMG Singapore"></i>
+        <i style="width:1.8%;background:color-mix(in srgb,var(--teal) 14%,var(--soft))" title="TenFold, own AI projects"></i>
+        <i style="width:6.6%;background:var(--teal)" title="MSD, Singapore"></i>
+      </div>
+      <div class="axis"><span style="left:0">2004</span><span style="left:25.9%">2010</span><span style="left:52.2%">2016</span><span style="left:78.5%">2022</span><span style="right:0;left:auto">Today</span></div>
+      <div class="legend">
+        <div style="--c:color-mix(in srgb,var(--teal) 28%,var(--soft))"><b>Accenture</b>São Paulo · 2004–2013</div>
+        <div style="--c:color-mix(in srgb,var(--teal) 55%,var(--soft))"><b>KPMG US</b>New York · 2014–2022</div>
+        <div style="--c:color-mix(in srgb,var(--teal) 75%,var(--soft))"><b>KPMG Singapore</b>2022–2025</div>
+        <div style="--c:var(--teal)"><b>Merck Sharp &amp; Dohme (MSD)</b>Singapore · 2025–today</div>
       </div>
     </div>
-  </section>
 
-  <footer class="footer">
-    <div class="container">
-      <p>&copy; 2026 Andrew Yuan</p>
+    <div class="more"><span style="color:var(--mute)">More experiments:</span><a href="projects/world-history/">Rivers of Civilization</a><a href="projects/fifa/FWC2018_prediction.html">2018 World Cup prediction</a><a href="projects/fifa/methodology.html">Prediction methodology</a></div>
+  </div>
+</section>
+
+<section class="band contact" id="contact">
+  <div class="wrap">
+    <div>
+      <h2>Building AI that has to work on Monday morning?</h2>
+      <p>I'm glad to talk about AI leadership roles in Singapore, or about any of the products above.</p>
     </div>
-  </footer>
-
-  <script src="main.js"></script>
+    <div>
+      <div class="cta">
+        <a class="btn solid" href="mailto:andrew.gk.yuan@gmail.com">Email me</a>
+        <a class="btn" href="https://www.linkedin.com/in/andrewgky" target="_blank" rel="noopener">LinkedIn</a>
+        <a class="btn" href="cv/Andrew-Yuan-CV.pdf">CV (PDF)</a>
+      </div>
+      <div class="addr"><span>andrew.gk.yuan@gmail.com</span><span><a href="https://github.com/andrewyuan" target="_blank" rel="noopener">github.com/andrewyuan</a></span></div>
+    </div>
+  </div>
+</section>
+<footer><div class="wrap"><span>© 2026 Andrew Yuan · Singapore</span><a href="#top" style="color:inherit">Back to top ↑</a></div></footer>
 </body>
 </html>
