@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Andrew Yuan</title>
-<meta name="description" content="Andrew Yuan leads Data Science & AI for Asia Pacific at Merck Sharp & Dohme (MSD) in Singapore, and builds AI products people use.">
+<meta name="description" content="Four lessons from twenty years of turning data into decisions, each one a small simulation you can run. By Andrew Yuan.">
 <meta property="og:title" content="Andrew Yuan">
-<meta property="og:description" content="I lead AI teams, and I still build the products.">
+<meta property="og:description" content="Four lessons about AI and prediction. Each one is a simulation you can run.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://andrewyuan.github.io/">
 <meta property="og:image" content="https://andrewyuan.github.io/img/site/tenfold.jpg">
@@ -14,120 +14,143 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE  executive, plain and exact: a central bank bulletin, not a portfolio reel
-   IDEA   a research bulletin: findings stated as headlines, evidence drawn as true charts
-   PICTURE the three live products as real browser windows, full width, in the first screen
-   COLOUR white ground, ink #14161a, deep teal #0b5d63, rule grey; night #0d1416
-   TYPE   Libre Caslon Text for headlines and figures, Inter for text
-   LAYOUT title across the top, three product windows beneath; on a phone they stack under the title */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e8eeee);--mute:light-dark(#545a61,#9fb0b2);--rule:light-dark(#dfe3e6,#24343a);--soft:light-dark(#f2f6f6,#132024);--teal:light-dark(#0b5d63,#5fc4c9);--deep:#0b5d63;--on:#f3fbfb}
+/* VOICE  a curious practitioner explaining, plain and exact
+   IDEA   a science-museum bench: each lesson is an exhibit you operate, with a small plaque saying where it came from
+   PICTURE the first exhibit, a tournament you can replay 10,000 times, sits in the first screen
+   COLOUR white ground, ink #14161a, deep teal #0b5d63, claret for misses, rule grey; night #0d1416
+   TYPE   Libre Caslon Text for findings and figures, Inter for text
+   LAYOUT title across the top, then exhibit after exhibit: words left, working model right; stacked on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e8eeee);--mute:light-dark(#545a61,#9fb0b2);--rule:light-dark(#dfe3e6,#24343a);--soft:light-dark(#f2f6f6,#132024);--teal:light-dark(#0b5d63,#5fc4c9);--claret:light-dark(#a3123f,#ff7d9f);--quiet:light-dark(#dde4e6,#22343a);--deep:#0b5d63;--on:#f3fbfb}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:72px}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 img{max-width:100%;display:block}
 a{color:inherit}
-h1,h2,h3,.fig-n{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
-h1{font-size:clamp(36px,5.6vw,68px)}
-h2{font-size:clamp(30px,3.6vw,44px)}
+h1,h2,h3,.big{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,60px)}
+h2{font-size:clamp(28px,3.4vw,42px)}
 h3{font-size:22px;line-height:1.2}
 p{margin:0}
 .wrap{max-width:1240px;margin:0 auto}
-.band{padding:clamp(40px,6vw,96px) max(5vw,16px)}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}
 .rule{border-top:1px solid var(--rule)}
-.lede{font-size:clamp(17px,1.5vw,19px);color:var(--mute);max-width:62ch}
+.tint{background:var(--soft)}
+.lede{font-size:clamp(17px,1.5vw,19px);color:var(--mute);max-width:60ch}
 .lede strong{color:var(--ink);font-weight:600}
-.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;border:1px solid var(--ink);text-decoration:none;font-weight:500;font-size:15px;transition:background .2s,color .2s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--ink);background:none;color:var(--ink);text-decoration:none;font:500 15px Inter,system-ui,sans-serif;cursor:pointer;transition:background .2s,color .2s}
 .btn:hover{background:var(--ink);color:var(--bg)}
-.btn.solid{background:var(--teal);border-color:var(--teal);color:var(--bg)}
+.btn:active{transform:translateY(1px)}
+.btn.solid,.btn[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:var(--bg)}
 .btn.solid:hover{filter:brightness(1.1)}
-a:focus-visible,.btn:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
-/* nav */
+a:focus-visible,.btn:focus-visible,input:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
 .nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
 .nav .wrap{display:flex;align-items:center;gap:24px;padding:0 max(5vw,16px);height:64px;max-width:none}
 .mark{font-family:"Libre Caslon Text",Georgia,serif;font-size:20px;text-decoration:none;white-space:nowrap;margin-right:auto}
-.links{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none}
+.links{display:flex;gap:22px}
 .links a{text-decoration:none;color:var(--mute);font-size:15px;white-space:nowrap;padding:10px 0}
 .links a:hover{color:var(--ink)}
 .nav .btn{min-height:38px;padding:0 16px;font-size:14px}
 /* hero */
-.hero{padding-bottom:clamp(36px,5vw,72px)}
-.hero-top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:end}
-.hero-top h1{max-width:13em}
-.hero-side{display:grid;gap:22px}
-.cta{display:flex;flex-wrap:wrap;gap:12px}
-.shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,32px);margin-top:clamp(36px,5vw,64px)}
-.prod{display:flex;flex-direction:column;gap:16px;text-decoration:none}
-.win{border-radius:12px;overflow:hidden;background:#0f1418;border:1px solid light-dark(#cfd6da,#2d4048);box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 18px 40px -24px rgba(11,40,48,.55);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.hero{padding-bottom:clamp(24px,3vw,40px);padding-top:clamp(32px,4.5vw,64px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,5vw,72px);align-items:end}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.toc a{border:1px solid var(--rule);border-radius:999px;padding:8px 14px;font-size:14px;text-decoration:none;color:var(--mute)}
+.toc a:hover{border-color:var(--teal);color:var(--teal)}
+/* lessons */
+.lesson .wrap{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:clamp(24px,4.5vw,64px);align-items:start}
+.lesson.first{padding-top:clamp(24px,3vw,40px)}
+.say{display:grid;gap:16px;align-content:start}
+.say p{color:var(--mute);max-width:56ch}
+.say .live{color:var(--ink);font-family:"Libre Caslon Text",Georgia,serif;font-size:19px;line-height:1.45}
+.say .live b{color:var(--teal);font-weight:400;white-space:nowrap}
+.plaque{border-top:1px solid var(--rule);padding-top:14px;font-size:15px}
+.plaque b{display:block;color:var(--ink);font-weight:600;margin-bottom:2px}
+.plaque a{color:var(--teal);font-weight:500;text-decoration:none;white-space:nowrap}
+.plaque a:hover{text-decoration:underline}
+.lab{background:var(--soft);border:1px solid var(--rule);border-radius:16px;padding:clamp(18px,2.4vw,30px);display:grid;gap:18px}
+.tint .lab{background:var(--bg)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ctl .sp{margin-left:auto;color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
+.field{display:grid;gap:2px}
+.field label{display:flex;justify-content:space-between;gap:12px;font-size:15px;font-weight:500}
+.field output{font-variant-numeric:tabular-nums;color:var(--teal);font-weight:600;white-space:nowrap}
+.field .ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--teal);cursor:pointer}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 24px}
+.note{font-size:13px;color:var(--mute)}
+.big{font-size:clamp(48px,7vw,84px);color:var(--teal);white-space:nowrap}
+/* odds */
+.odds{display:grid;gap:9px}
+.o{display:grid;grid-template-columns:6.6em minmax(0,1fr) 2.8em;gap:12px;align-items:center;font-size:15px}
+.o .t{position:relative;height:18px;background:var(--quiet);border-radius:3px}
+.o .t i{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--mute) 60%,transparent);border-radius:3px;transition:width .25s}
+.o.fav .t i{background:var(--teal)}
+.o .t u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.o .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.o.fav span:first-child{font-weight:600}
+.last{font-size:15px;color:var(--mute);min-height:1.6em}
+.last b{color:var(--ink);font-weight:600}
+/* alarms */
+.dots{display:grid;grid-template-columns:repeat(50,minmax(0,1fr));gap:2px}
+.dots i{aspect-ratio:1;border-radius:1.5px;background:var(--quiet)}
+.dots i.fa{background:var(--mute)}
+.dots i.hit{background:var(--teal);outline:2px solid var(--teal);border-radius:50%}
+.dots i.miss{background:var(--claret);outline:2px solid var(--claret);border-radius:50%}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute)}
+.key span{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.key span::before{content:"";width:11px;height:11px;border-radius:2px;background:var(--c)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stats div{border-top:2px solid var(--ink);padding-top:8px;font-size:14px;color:var(--mute)}
+.stats b{display:block;font:400 clamp(26px,3.4vw,38px)/1.1 "Libre Caslon Text",Georgia,serif;color:var(--ink);white-space:nowrap}
+/* chain */
+.chainhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
+.chainhead span:last-child{color:var(--mute);font-size:15px;max-width:22em}
+.stairs{display:flex;align-items:flex-end;gap:4px;height:170px;border-bottom:1px solid var(--ink);background:repeating-linear-gradient(to top,transparent 0 41.5px,var(--rule) 41.5px 42.5px)}
+.stairs i{flex:1;background:var(--teal);border-radius:3px 3px 0 0;transition:height .2s}
+.stairs i:first-child{background:color-mix(in srgb,var(--mute) 60%,transparent)}
+.ends2{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:-10px}
+/* shelf */
+.facts{display:grid;gap:14px}
+.f{display:grid;grid-template-columns:11.5em minmax(0,1fr) 3em 6.2em;gap:6px 12px;align-items:center;font-size:15px}
+.f small{display:block;color:var(--mute);font-size:13px}
+.f .t{height:18px;background:var(--quiet);border-radius:3px}
+.f .t i{display:block;height:100%;border-radius:3px;background:var(--teal);transition:width .2s}
+.f.old .t i{background:var(--claret)}
+.f .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.f em{font-style:normal;font-size:13px;font-weight:600;color:var(--teal);white-space:nowrap}
+.f.old em{color:var(--claret)}
+.f.mid em{color:var(--ink)}
+/* products */
+.head{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,64px);align-items:end;margin-bottom:clamp(28px,4vw,48px)}
+.shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,32px)}
+.prod{display:flex;flex-direction:column;gap:14px;text-decoration:none}
+.win{border-radius:12px;overflow:hidden;background:#0f1418;border:1px solid light-dark(#cfd6da,#2d4048);box-shadow:0 18px 40px -24px rgba(11,40,48,.55);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
 .bar{display:flex;align-items:center;gap:6px;height:30px;padding:0 12px;background:#1b2328;color:#8fa1a7;font-size:12px}
 .bar i{width:9px;height:9px;border-radius:50%;background:#3a474e;flex:none}
 .bar span{margin-left:10px;background:#0f1418;border-radius:6px;padding:2px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .win img{aspect-ratio:16/10;object-fit:cover;object-position:top left;width:100%;height:auto}
 .prod:hover .win{transform:translateY(-6px)}
-.prod:nth-child(2){margin-top:clamp(0px,3vw,40px)}
-.live{font-family:Inter,system-ui,sans-serif;letter-spacing:0;display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--teal);font-weight:600}
-.live::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 20%,transparent)}
-.prod h3{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
 .prod p{color:var(--mute);margin-top:6px}
-.go{font-weight:500;font-size:15px;color:var(--teal);margin-top:2px}
-@media (prefers-reduced-motion:no-preference){.prod{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}.prod:nth-child(2){animation-delay:.12s}.prod:nth-child(3){animation-delay:.24s}}
-@keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
-/* section head */
-.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,64px);align-items:end;margin-bottom:clamp(28px,4vw,52px)}
-/* cases */
-.cases{display:grid;gap:0}
-.case{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.2fr);gap:clamp(24px,5vw,72px);padding:clamp(28px,3.5vw,44px) 0;border-top:1px solid var(--rule)}
-.case:last-child{border-bottom:1px solid var(--rule)}
-.where{font-size:14px;color:var(--mute);margin-bottom:10px}
-.fig-n{font-size:clamp(44px,6vw,76px);color:var(--teal);margin:18px 0 4px;white-space:nowrap}
-.fig-l{color:var(--mute);font-size:15px}
-.pa{display:grid;gap:14px}
-.pa b{display:block;font-size:14px;font-weight:600;margin-bottom:2px}
-.pa p{color:var(--mute)}
-.chart{margin-top:20px;display:grid;gap:10px;max-width:440px}
-.row{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.2em;align-items:center;gap:12px;font-size:14px}
-.row .t{height:14px;border-radius:3px;background:var(--soft)}
-.row .t i{display:block;height:100%;border-radius:3px;background:color-mix(in srgb,var(--mute) 45%,transparent)}
-.row.now .t i{background:var(--teal)}
-.row .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
-.chips span{border:1px solid var(--rule);border-radius:8px;padding:8px 12px;font-size:14px;color:var(--mute)}
-.chips b{color:var(--ink);font-weight:600}
-/* notes */
-.notes-band{background:var(--soft)}
-.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
-.note{background:var(--bg);border:1px solid var(--rule);border-radius:14px;padding:clamp(24px,3vw,40px);display:grid;gap:16px;align-content:start}
-.note p{color:var(--mute);max-width:62ch}
-.note .pull{font-family:"Libre Caslon Text",Georgia,serif;font-style:italic;color:var(--ink);font-size:19px;line-height:1.45}
-.decay{display:flex;align-items:flex-end;gap:5px;height:56px;margin-top:4px}
-.decay i{flex:1;background:var(--teal);border-radius:2px 2px 0 0}
-.decay-l{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.go{font-weight:500;font-size:15px;color:var(--teal)}
 /* about */
 .about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px)}
 .about .copy{display:grid;gap:16px;align-content:start}
-.about .copy p{color:var(--mute)}
+.about .copy p{color:var(--mute);max-width:58ch}
 .about .copy strong{color:var(--ink);font-weight:600}
-.line{margin-top:clamp(32px,4vw,52px)}
-.track{display:flex;height:46px;border-radius:8px;overflow:hidden;background:var(--soft)}
-.track i{display:block;height:100%;border-right:2px solid var(--bg)}
-.axis{position:relative;height:22px;font-size:13px;color:var(--mute);margin-top:8px;font-variant-numeric:tabular-nums}.axis span{position:absolute;top:0}.axis span:not(:first-child):not(:last-child){transform:translateX(-50%)}
-.legend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:22px}
-.legend div{border-top:3px solid var(--c);padding-top:10px;font-size:14px;color:var(--mute)}
-.legend b{display:block;color:var(--ink);font-weight:600;font-size:15px}
 .honors{list-style:none;margin:0;padding:0}
-.honors li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:16px 0;border-top:1px solid var(--rule)}
+.honors li{padding:14px 0;border-top:1px solid var(--rule)}
 .honors li:last-child{border-bottom:1px solid var(--rule)}
-.honors b{font-weight:600}
-.honors span{color:var(--mute);font-size:15px;grid-column:1/-1}
-.honors em{font-style:normal;color:var(--mute);font-size:14px;white-space:nowrap}
-.more{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:22px;font-size:15px}
+.honors b{font-weight:600;display:block}
+.honors span{color:var(--mute);font-size:15px}
+.more{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:18px;font-size:15px;color:var(--mute)}
 .more a{color:var(--teal);font-weight:500;text-decoration:none}
 .more a:hover{text-decoration:underline}
-/* contact */
 .contact{background:var(--deep);color:var(--on)}
 .contact .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:end}
-.contact p{color:#bfe1e2;margin-top:16px;max-width:52ch}
+.contact p{color:#bfe1e2;margin-top:14px;max-width:52ch}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
 .contact .btn{border-color:#bfe1e2;color:var(--on)}
 .contact .btn:hover{background:var(--on);color:var(--deep)}
 .contact .btn.solid{background:var(--on);color:var(--deep);border-color:var(--on)}
@@ -135,8 +158,10 @@ a:focus-visible,.btn:focus-visible{outline:2px solid var(--teal);outline-offset:
 .addr a{color:var(--on)}
 footer{background:var(--deep);color:#9cc8ca;font-size:14px;border-top:1px solid #2a777c}
 footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:20px max(5vw,16px);max-width:none}
-@media (max-width:900px){.hero-top,.head,.case,.about,.contact .wrap{grid-template-columns:minmax(0,1fr)}.prod:nth-child(2){margin-top:0}.legend{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:760px){.shelf{grid-template-columns:minmax(0,1fr)}.notes{grid-template-columns:minmax(0,1fr)}.links{display:none}}
+@media (max-width:900px){.hero .wrap,.lesson .wrap,.head,.about,.contact .wrap{grid-template-columns:minmax(0,1fr)}.lesson .wrap{display:flex;flex-direction:column;align-items:stretch}.say{display:contents}.say h2{order:1}.say .intro{order:2}.lab{order:3}.say .live{order:4}.say .why{order:5}.plaque{order:6}}
+@media (max-width:760px){.shelf{grid-template-columns:minmax(0,1fr)}.links{display:none}}
+@media (max-width:560px){.f{grid-template-columns:minmax(0,1fr) 3em 6.2em}.f>div:first-child{grid-column:1/-1}.stats div{font-size:13px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body id="top">
@@ -144,193 +169,173 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;p
 <nav class="nav" aria-label="Main">
   <div class="wrap">
     <a class="mark" href="#top">Andrew Yuan</a>
-    <div class="links">
-      <a href="#built">Built</a><a href="#work">Work</a><a href="#notes">Notes</a><a href="#about">About</a>
-    </div>
+    <div class="links"><a href="#lessons">Lessons</a><a href="#built">Products</a><a href="#about">About</a></div>
     <a class="btn" href="#contact">Contact</a>
   </div>
 </nav>
 
-<header class="band hero" id="built">
+<header class="band hero">
   <div class="wrap">
-    <div class="hero-top">
-      <h1>I lead AI teams, and I still build the products myself.</h1>
-      <div class="hero-side">
-        <p class="lede">I'm Andrew Yuan, <strong>Head of Data Science &amp; AI, Asia Pacific at Merck Sharp &amp; Dohme (MSD)</strong> in Singapore. For twenty years I've turned data into decisions in São Paulo, New York and Singapore. Below are three products I designed, built and run in public.</p>
-        <div class="cta">
-          <a class="btn solid" href="#work">How I work</a>
-          <a class="btn" href="cv/Andrew-Yuan-CV.pdf">Download CV</a>
-        </div>
-      </div>
-    </div>
-
-    <div class="shelf">
-      <a class="prod" href="https://tenfold-ai.com/" target="_blank" rel="noopener">
-        <div class="win"><div class="bar"><i></i><i></i><i></i><span>tenfold-ai.com</span></div><img src="img/site/tenfold.jpg" alt="TenFold market scan showing equity cards with analyst upside, price trends and strategy tags" width="1400" height="799"></div>
-        <div>
-          <h3>TenFold <span class="live">Live</span></h3>
-          <p>Equity research that used to take about two weeks, produced in under five minutes. Multi-pass LLM analysis, valuation models and quality gates across 500+ equities.</p>
-        </div>
-        <span class="go">Open TenFold →</span>
-      </a>
-      <a class="prod" href="https://yieldcentralsg.tenfold-ai.com/" target="_blank" rel="noopener">
-        <div class="win"><div class="bar"><i></i><i></i><i></i><span>yieldcentralsg.tenfold-ai.com</span></div><img src="img/site/yieldcentral.jpg" alt="Yield Central SG table comparing Singapore savings, bond and income instruments by yield range" width="1312" height="918"></div>
-        <div>
-          <h3>Yield Central SG <span class="live">Live</span></h3>
-          <p>Every yield in Singapore in one table: 37 instruments across 5 categories, with yield ranges, setup effort and risk side by side. AI agents gather the rates from bank websites and live APIs.</p>
-        </div>
-        <span class="go">Open Yield Central →</span>
-      </a>
-      <a class="prod" href="https://healthshieldsg.tenfold-ai.com/" target="_blank" rel="noopener">
-        <div class="win"><div class="bar"><i></i><i></i><i></i><span>healthshieldsg.tenfold-ai.com</span></div><img src="img/site/healthshield.jpg" alt="HealthShield SG walkthrough comparing four Singapore health plan types over a hospital map" width="1400" height="760"></div>
-        <div>
-          <h3>HealthShield SG <span class="live">Live</span></h3>
-          <p>A walkthrough of Singapore's Integrated Shield Plans. Compare all four plan types with a live bill breakdown and a map of the hospitals each one lets you use.</p>
-        </div>
-        <span class="go">Open HealthShield →</span>
-      </a>
+    <h1>Four lessons from twenty years of turning data into decisions. Run each one yourself.</h1>
+    <div>
+      <p class="lede">I'm Andrew Yuan. I lead Data Science &amp; AI for Asia Pacific at <strong>Merck Sharp &amp; Dohme (MSD)</strong> and build AI products on the side. Each lesson below is a small simulation, not a slide.</p>
+      <div class="toc"><a href="#odds">Favourites lose</a><a href="#alarms">False alarms</a><a href="#chain">Compounding errors</a><a href="#shelf">Stale knowledge</a></div>
     </div>
   </div>
 </header>
 
-<section class="band rule" id="work">
+<main id="lessons">
+<section class="band lesson first" id="odds">
   <div class="wrap">
-    <div class="head">
-      <h2>Inside large organizations, the job is getting AI into daily use.</h2>
-      <p class="lede">Three problems from my work in pharma and banking. Client names are left out; the numbers are from the delivered work.</p>
+    <div class="say">
+      <h2>The favourite usually loses</h2>
+      <p class="intro">These are the eight quarter-finalists of the 2014 World Cup. Give the strongest side a clear edge in every match. It still has to win three in a row. Replay the tournament thousands of times and count the champions.</p>
+      <p class="live"><span id="o-fav">Brazil</span> is the strongest team here and takes the title in <b id="o-p">33%</b> of tournaments. The other <b id="o-l">65%</b> of the time it goes home without the cup.</p>
+      <p class="why">A forecast is a set of odds. Anyone who hands you one confident pick is hiding everything else that could happen. Ten replays will mislead you; ten thousand settle on the thin marked lines.</p>
+      <p class="plaque"><b>Where I learned it</b>My 2014 World Cup model worked this way, simulating the tournament over and over. It won the Sporting Intelligence prediction contest and was published in The Economist. <a href="projects/fifa/EDAV-project.html">See the original →</a></p>
     </div>
-
-    <div class="cases">
-      <article class="case">
-        <div>
-          <p class="where">Merck Sharp &amp; Dohme (MSD), Asia Pacific · 2025–26</p>
-          <h3>Agents that do the reporting, so people can do the thinking</h3>
-          <p class="fig-n">20,000+</p>
-          <p class="fig-l">hours a year saved by automation, worth about $2M</p>
-        </div>
-        <div class="pa">
-          <div><b>Problem</b><p>Finance, commercial and onboarding teams spent days each month gathering, checking and rewriting the same information by hand.</p></div>
-          <div><b>What I built</b><p>A GenAI knowledge platform (FastAPI, LangChain, knowledge graphs, state-aware agents with critique loops) and an autonomous browser-agent framework, then took prototypes into production Copilot Studio agents.</p></div>
-          <div><b>Result</b><p>Finance reporting assistants now run each month, a four-agent memo suite supports Managing Directors, and an onboarding assistant went live on 12,900 files.</p></div>
-          <div class="chips"><span><b>~4 days</b> a month saved in Finance</span><span><b>95%</b> first-run accuracy</span><span><b>6 days</b> to build onboarding assistant</span></div>
-        </div>
-      </article>
-
-      <article class="case">
-        <div>
-          <p class="where">Merck Sharp &amp; Dohme (MSD), Korea and Vietnam · 2025–26</p>
-          <h3>Forecasts that keep themselves up to date</h3>
-          <p class="fig-n">24% → 7%</p>
-          <p class="fig-l">forecast error on Vietnam HPV vaccine demand</p>
-          <div class="chart" aria-label="Forecast error before and after">
-            <div class="row"><span>Before</span><div class="t"><i style="width:100%"></i></div><span class="v">24%</span></div>
-            <div class="row now"><span>After</span><div class="t"><i style="width:29%"></i></div><span class="v">7%</span></div>
-          </div>
-        </div>
-        <div class="pa">
-          <div><b>Problem</b><p>Demand forecasts were rebuilt by hand and drifted between cycles, so supply and launch plans rested on stale numbers.</p></div>
-          <div><b>What I built</b><p>A self-updating deep-learning forecast for 12 products in Korea, and a rebuilt model for HPV vaccine demand in Vietnam.</p></div>
-          <div><b>Result</b><p>94.8% accuracy across the 12 Korea products, and Vietnam's forecast error cut from 24% to 7%.</p></div>
-          <div class="chips"><span><b>94.8%</b> accuracy, 12 Korea products</span><span><b>310</b> automated data pipelines run across the region</span></div>
-        </div>
-      </article>
-
-      <article class="case">
-        <div>
-          <p class="where">KPMG US, for a global investment bank · New York</p>
-          <h3>Fewer false alarms in financial-crime surveillance</h3>
-          <p class="fig-n">−36%</p>
-          <p class="fig-l">false alerts for a global investment bank</p>
-          <div class="chart" aria-label="False alerts indexed to 100 before the change">
-            <div class="row"><span>Before</span><div class="t"><i style="width:100%"></i></div><span class="v">100</span></div>
-            <div class="row now"><span>After</span><div class="t"><i style="width:64%"></i></div><span class="v">64</span></div>
-          </div>
-        </div>
-        <div class="pa">
-          <div><b>Problem</b><p>Surveillance analysts were buried in false alerts on trade and market activity, slowing down the reviews that mattered.</p></div>
-          <div><b>What I built</b><p>NLP pattern recognition and statistical models on terabytes of trade and market data in Apache Spark, to separate real risk from noise.</p></div>
-          <div><b>Result</b><p>False alerts fell by 36%, so analysts could spend their time on the cases that mattered.</p></div>
-          <div class="chips"><span><b>Terabytes</b> of trade and market data</span><span><b>Apache Spark</b> at scale</span></div>
-        </div>
-      </article>
+    <div class="lab">
+      <div class="ctl">
+        <button class="btn solid" id="o-1" type="button">Play 1</button>
+        <button class="btn" id="o-100" type="button">Play 100</button>
+        <button class="btn" id="o-10k" type="button">Play 10,000</button>
+        <button class="btn" id="o-reset" type="button">Reset</button>
+        <span class="sp" id="o-n">0 played</span>
+      </div>
+      <div class="odds" id="o-rows"></div>
+      <p class="last" id="o-last">&nbsp;</p>
+      <div class="field">
+        <label for="o-r">Strength of Brazil <output id="o-rv" for="o-r">2110</output></label>
+        <input type="range" id="o-r" min="1900" max="2600" step="10" value="2110">
+        <div class="ends"><span>Just another team</span><span>Overwhelming</span></div>
+      </div>
+      <p class="note">Bars show the share of simulated titles. Thin lines mark the exact probability. Team ratings are illustrative, not my 2014 model's. The real final: Germany 1, Argentina 0.</p>
     </div>
   </div>
 </section>
 
-<section class="band notes-band" id="notes">
+<section class="band lesson tint" id="alarms">
   <div class="wrap">
-    <div class="head">
-      <h2>Two ideas that shape how I build</h2>
-      <p class="lede">Short notes from practice. They're why my systems have quality gates and dated facts.</p>
+    <div class="say">
+      <h2>Most alarms are false, and that's arithmetic</h2>
+      <p class="intro">Each square is a transaction. Ten of the 1,000 are truly suspicious. A model scores every one and flags anything above the threshold. Move the threshold and watch what you catch against what you bury your analysts in.</p>
+      <p class="live">At this setting, <b id="a-x">9 in 10</b> alerts are false. The model catches <b id="a-k">5 of the 10</b> real cases<span id="a-rest"> and misses the rest</span>.</p>
+      <p class="why">When the thing you're hunting is rare, even a good detector is wrong most of the times it fires. Loosening the threshold only trades missed cases for noise. The real fix is a model that tells the two groups apart better. Switch models to see it.</p>
+      <p class="plaque"><b>Where I learned it</b>At KPMG in New York I built NLP and statistical models over terabytes of trade and market data. They cut a global investment bank's financial-crime false alerts by 36%.</p>
     </div>
-    <div class="notes">
-      <article class="note">
-        <h3>If you can't evaluate it, it's theater</h3>
-        <p class="pull">We can measure whether AI classifies correctly. We can't yet measure whether it thinks well.</p>
-        <p>For strategy, insight and decision support, there are no reliable metrics. So teams ship demos that impress in a meeting and then quietly fail in use. If you can't tell whether your AI system is helping on hard problems, everything else is theater.</p>
-        <p>My rule is to decide how we'll know it helped before we build it. In practice that means critique loops, an independent quality gate, LLM-as-judge checks against a human-scored sample, and a person who owns the sign-off.</p>
-      </article>
-      <article class="note">
-        <h3>Knowledge has a shelf life</h3>
-        <p class="pull">AI treats knowledge as static. In a company, facts expire, policies shift and context changes every quarter.</p>
-        <div>
-          <div class="decay" aria-hidden="true"><i style="height:100%"></i><i style="height:86%"></i><i style="height:74%"></i><i style="height:63%"></i><i style="height:54%"></i><i style="height:46%"></i><i style="height:39%"></i><i style="height:33%"></i><i style="height:28%"></i><i style="height:24%"></i><i style="height:20%"></i><i style="height:17%"></i></div>
-          <div class="decay-l"><span>Confidence when learned</span><span>12 months later</span></div>
-        </div>
-        <p>A useful system tracks when it learned something, models how its confidence should fade, and distrusts its own stale beliefs before they cause harm. The design rule I take from this: every fact carries its source and its date, and the agent checks freshness before it answers.</p>
-      </article>
+    <div class="lab">
+      <div class="ctl" role="group" aria-label="Model">
+        <button class="btn" id="a-m0" type="button" aria-pressed="true">Basic rules</button>
+        <button class="btn" id="a-m1" type="button" aria-pressed="false">Sharper model</button>
+      </div>
+      <div class="dots" id="a-dots" aria-hidden="true"></div>
+      <div class="key"><span style="--c:var(--teal)">Real case, caught</span><span style="--c:var(--claret)">Real case, missed</span><span style="--c:var(--mute)">False alert</span><span style="--c:var(--quiet)">Left alone</span></div>
+      <div class="field">
+        <label for="a-t">Alert threshold</label>
+        <input type="range" id="a-t" min="0.4" max="3.6" step="0.05" value="1.6">
+        <div class="ends"><span>Flag almost everything</span><span>Flag almost nothing</span></div>
+      </div>
+      <div class="stats">
+        <div><b id="a-n">0</b>alerts raised</div>
+        <div><b id="a-h">0</b>real cases caught</div>
+        <div><b id="a-f">0</b>false alerts</div>
+      </div>
+      <p class="note">Simulated data, for illustration.</p>
     </div>
   </div>
 </section>
 
-<section class="band" id="about">
+<section class="band lesson" id="chain">
   <div class="wrap">
-    <div class="about">
-      <div class="copy">
-        <h2>About</h2>
-        <p>I head Data Science &amp; AI for Asia Pacific at <strong>Merck Sharp &amp; Dohme (MSD)</strong> in Singapore, across 12 markets. I set the operating model, review board and quality standards, and I design and build the platforms myself.</p>
-        <p>Before MSD I was a Director in <strong>KPMG's</strong> Analytics &amp; AI/ML Center of Excellence, first in New York and then in Singapore, leading a 15-person team and work for global banks, technology firms and life sciences companies. I started at <strong>Accenture</strong> in São Paulo, running technology programs for Brazil's major financial institutions.</p>
-        <p>I studied computer science at the Universidade de São Paulo, data science at Columbia, and finance through MIT's MicroMasters. I work in English and Portuguese, and I'm a Singapore PR.</p>
-      </div>
-      <div>
-        <h3>Recognition</h3>
-        <ul class="honors" style="margin-top:14px">
-          <li><b><a href="https://patents.google.com/patent/US11556510" target="_blank" rel="noopener">US Patent 11,556,510</a></b><em>KPMG US</em><span>Inventor of a machine-learning data enrichment and root-cause analysis method.</span></li>
-          <li><b><a href="projects/fifa/EDAV-project.html">Published in The Economist</a></b><em>2014</em><span>My FIFA World Cup prediction model won the Sporting Intelligence contest and ran in The Economist.</span></li>
-          <li><b>1st place, KPMG US Analytics Hackathon</b><em>2015</em><span>Lighthouse Analytics, KPMG US.</span></li>
-          <li><b>MITx MicroMasters in Finance</b><em>2021–23</em><span>Massachusetts Institute of Technology, average score 86%.</span></li>
-          <li><b>Columbia University, Data Science</b><em>2013–14</em><span>Professional Certificate, full time, GPA 3.92.</span></li>
-        </ul>
+    <div class="say">
+      <h2>95% accurate, ten steps in a row, is right 60% of the time</h2>
+      <p class="intro">An AI agent rarely does one thing. It reads, extracts, calculates, drafts and sends, and every step can go wrong. Small error rates multiply.</p>
+      <p class="live">At <b id="c-a2">95%</b> per step over <b id="c-s2">10 steps</b>, about <b id="c-r2">60 of 100</b> runs finish without a single mistake.</p>
+      <p class="why">A demo shows you one step. Production is the whole chain. The cheapest fix is a second check on every step. Turn up the reviewer and see what catching most mistakes does to the end of the line.</p>
+      <p class="plaque"><b>Where I learned it</b>This is why the agents I build at Merck Sharp &amp; Dohme (MSD) run with critique loops and independent quality gates. The finance reporting assistants there reach 95% first-run accuracy.</p>
+    </div>
+    <div class="lab">
+      <div class="chainhead"><span class="big" id="c-big">60%</span><span>of runs reach the last step with everything right</span></div>
+      <div class="stairs" id="c-st" aria-hidden="true"></div>
+      <div class="ends2"><span>Start</span><span id="c-end">After step 10</span></div>
+      <div class="fields">
+        <div class="field"><label for="c-a">Accuracy per step <output id="c-av" for="c-a">95%</output></label><input type="range" id="c-a" min="80" max="99.5" step="0.5" value="95"></div>
+        <div class="field"><label for="c-s">Steps in the chain <output id="c-sv" for="c-s">10</output></label><input type="range" id="c-s" min="1" max="20" step="1" value="10"></div>
+        <div class="field"><label for="c-c">Reviewer catches <output id="c-cv" for="c-c">0% of mistakes</output></label><input type="range" id="c-c" min="0" max="95" step="5" value="0"></div>
       </div>
     </div>
+  </div>
+</section>
 
-    <div class="line" aria-label="Career timeline, 2004 to today">
-      <div class="track">
-        <i style="width:42.1%;background:color-mix(in srgb,var(--teal) 28%,var(--soft))" title="Accenture, São Paulo"></i>
-        <i style="width:3.9%;background:color-mix(in srgb,var(--teal) 14%,var(--soft))" title="Columbia, New York"></i>
-        <i style="width:36.4%;background:color-mix(in srgb,var(--teal) 55%,var(--soft))" title="KPMG US, New York"></i>
-        <i style="width:9.2%;background:color-mix(in srgb,var(--teal) 75%,var(--soft))" title="KPMG Singapore"></i>
-        <i style="width:1.8%;background:color-mix(in srgb,var(--teal) 14%,var(--soft))" title="TenFold, own AI projects"></i>
-        <i style="width:6.6%;background:var(--teal)" title="MSD, Singapore"></i>
-      </div>
-      <div class="axis"><span style="left:0">2004</span><span style="left:25.9%">2010</span><span style="left:52.2%">2016</span><span style="left:78.5%">2022</span><span style="right:0;left:auto">Today</span></div>
-      <div class="legend">
-        <div style="--c:color-mix(in srgb,var(--teal) 28%,var(--soft))"><b>Accenture</b>São Paulo · 2004–2013</div>
-        <div style="--c:color-mix(in srgb,var(--teal) 55%,var(--soft))"><b>KPMG US</b>New York · 2014–2022</div>
-        <div style="--c:color-mix(in srgb,var(--teal) 75%,var(--soft))"><b>KPMG Singapore</b>2022–2025</div>
-        <div style="--c:var(--teal)"><b>Merck Sharp &amp; Dohme (MSD)</b>Singapore · 2025–today</div>
-      </div>
+<section class="band lesson tint" id="shelf">
+  <div class="wrap">
+    <div class="say">
+      <h2>Knowledge has a shelf life</h2>
+      <p class="intro">AI systems treat what they learned as permanently true. In a company, prices change, people move and policies get rewritten. Drag the clock forward and see which facts you would still trust.</p>
+      <p class="live"><b id="s-m2">12 months on</b>, <b id="s-k">2 of these 4</b> facts are more likely out of date than not. An agent with no sense of time still states all four with full confidence.</p>
+      <p class="why">A useful system knows when it learned something, lets its confidence fade at the right speed for that kind of fact, and re-checks before it answers.</p>
+      <p class="plaque"><b>The rule I build to</b>Every fact carries its source and the date it was learned, and the agent checks freshness before it answers.</p>
     </div>
+    <div class="lab">
+      <div class="field">
+        <label for="s-m">Time since the agent learned it <output id="s-mv" for="s-m">12 months</output></label>
+        <input type="range" id="s-m" min="0" max="24" step="1" value="12">
+        <div class="ends"><span>Today</span><span>2 years</span></div>
+      </div>
+      <div class="facts" id="s-rows"></div>
+      <p class="note">Bars show the chance each fact is still true. Half-lives are illustrative.</p>
+    </div>
+  </div>
+</section>
+</main>
 
-    <div class="more"><span style="color:var(--mute)">More experiments:</span><a href="projects/world-history/">Rivers of Civilization</a><a href="projects/fifa/FWC2018_prediction.html">2018 World Cup prediction</a><a href="projects/fifa/methodology.html">Prediction methodology</a></div>
+<section class="band rule" id="built">
+  <div class="wrap">
+    <div class="head">
+      <h2>Three products I built that you can use today</h2>
+      <p class="lede">I designed, built and run these myself. They're free to open.</p>
+    </div>
+    <div class="shelf">
+      <a class="prod" href="https://tenfold-ai.com/" target="_blank" rel="noopener">
+        <div class="win"><div class="bar"><i></i><i></i><i></i><span>tenfold-ai.com</span></div><img src="img/site/tenfold.jpg" alt="TenFold market scan showing equity cards with analyst upside, price trends and strategy tags" width="1400" height="799" loading="lazy"></div>
+        <div><h3>TenFold</h3><p>Equity research that used to take about two weeks, produced in under five minutes. Multi-pass LLM analysis, valuation models and quality gates across 500+ equities.</p></div>
+        <span class="go">Open TenFold →</span>
+      </a>
+      <a class="prod" href="https://yieldcentralsg.tenfold-ai.com/" target="_blank" rel="noopener">
+        <div class="win"><div class="bar"><i></i><i></i><i></i><span>yieldcentralsg.tenfold-ai.com</span></div><img src="img/site/yieldcentral.jpg" alt="Yield Central SG table comparing Singapore savings, bond and income instruments by yield range" width="1312" height="918" loading="lazy"></div>
+        <div><h3>Yield Central SG</h3><p>Every yield in Singapore in one table: 37 instruments across 5 categories, with yield ranges, setup effort and risk side by side. AI agents gather the rates.</p></div>
+        <span class="go">Open Yield Central →</span>
+      </a>
+      <a class="prod" href="https://healthshieldsg.tenfold-ai.com/" target="_blank" rel="noopener">
+        <div class="win"><div class="bar"><i></i><i></i><i></i><span>healthshieldsg.tenfold-ai.com</span></div><img src="img/site/healthshield.jpg" alt="HealthShield SG walkthrough comparing four Singapore health plan types over a hospital map" width="1400" height="760" loading="lazy"></div>
+        <div><h3>HealthShield SG</h3><p>A walkthrough of Singapore's Integrated Shield Plans. Compare all four plan types with a live bill breakdown and a map of the hospitals each one lets you use.</p></div>
+        <span class="go">Open HealthShield →</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="band rule" id="about">
+  <div class="wrap about">
+    <div class="copy">
+      <h2>Who's behind this</h2>
+      <p>I head Data Science &amp; AI for Asia Pacific at <strong>Merck Sharp &amp; Dohme (MSD)</strong> in Singapore, where I design and build GenAI platforms and agents as well as lead the function.</p>
+      <p>Before that I spent a decade in <strong>KPMG's</strong> Analytics &amp; AI/ML Center of Excellence in New York and Singapore, and started out at <strong>Accenture</strong> in São Paulo building systems for Brazil's banks. I studied computer science at the Universidade de São Paulo, data science at Columbia and finance through MIT's MicroMasters.</p>
+      <div class="more"><span>Older experiments:</span><a href="projects/world-history/">Rivers of Civilization</a><a href="projects/fifa/FWC2018_prediction.html">2018 World Cup prediction</a><a href="projects/fifa/methodology.html">Prediction methodology</a></div>
+    </div>
+    <ul class="honors">
+      <li><b><a href="https://patents.google.com/patent/US11556510" target="_blank" rel="noopener">US Patent 11,556,510</a></b><span>Inventor of a machine-learning data enrichment and root-cause analysis method, at KPMG US.</span></li>
+      <li><b>Published in The Economist, 2014</b><span>World Cup prediction model, winner of the Sporting Intelligence contest.</span></li>
+      <li><b>1st place, KPMG US Analytics Hackathon, 2015</b><span>Lighthouse Analytics.</span></li>
+    </ul>
   </div>
 </section>
 
 <section class="band contact" id="contact">
   <div class="wrap">
     <div>
-      <h2>Building AI that has to work on Monday morning?</h2>
-      <p>I'm glad to talk about AI leadership roles in Singapore, or about any of the products above.</p>
+      <h2>Disagree with a lesson, or want to build something?</h2>
+      <p>I'm glad to talk about any of the ideas or products here, or about AI leadership roles in Singapore.</p>
     </div>
     <div>
       <div class="cta">
@@ -343,5 +348,91 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;p
   </div>
 </section>
 <footer><div class="wrap"><span>© 2026 Andrew Yuan · Singapore</span><a href="#top" style="color:inherit">Back to top ↑</a></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString('en-US');
+const pct=x=>Math.round(x*100)+'%';
+
+/* 1. Tournament odds. Bracket order: quarter-finals are pairs (0,1) (2,3) (4,5) (6,7). */
+const T=[{n:'Brazil',r:2110},{n:'Colombia',r:1900},{n:'France',r:1880},{n:'Germany',r:2050},{n:'Netherlands',r:1960},{n:'Costa Rica',r:1750},{n:'Argentina',r:1990},{n:'Belgium',r:1830}];
+const beat=(a,b)=>1/(1+10**((T[b].r-T[a].r)/400));
+let wins=T.map(()=>0),played=0,exact=[];
+const calcExact=()=>{
+  const q=T.map((_,i)=>beat(i,i^1));
+  const s=T.map((_,i)=>{const o=(i>>1^1)<<1;return q[i]*(q[o]*beat(i,o)+q[o+1]*beat(i,o+1))});
+  exact=T.map((_,i)=>{const h=i<4?4:0;let t=0;for(let j=h;j<h+4;j++)t+=s[j]*beat(i,j);return s[i]*t});
+};
+const match=(a,b)=>Math.random()<beat(a,b)?a:b;
+const playOne=()=>{
+  const a=match(match(0,1),match(2,3)),b=match(match(4,5),match(6,7)),w=match(a,b);
+  wins[w]++;played++;return [w,w===a?b:a];
+};
+const drawOdds=last=>{
+  const order=T.map((_,i)=>i).sort((a,b)=>exact[b]-exact[a]);
+  const top=Math.max(.45,...exact.map(e=>e+.08),...wins.map(w=>played?w/played:0));
+  $('o-rows').innerHTML=order.map(i=>{
+    const sh=played?wins[i]/played:0;
+    return `<div class="o${i===0?' fav':''}"><span>${T[i].n}</span><div class="t"><i style="width:${sh/top*100}%"></i><u style="left:${exact[i]/top*100}%"></u></div><span class="v">${played?pct(sh):'–'}</span></div>`}).join('');
+  $('o-n').textContent=fmt(played)+' played';
+  if(last)$('o-last').innerHTML=`Last tournament: <b>${T[last[0]].n}</b> beat ${T[last[1]].n} in the final.`;
+  const strongest=order[0];
+  $('o-fav').textContent=T[strongest].n;
+  $('o-p').textContent=pct(exact[strongest]);
+  $('o-l').textContent=pct(1-exact[strongest]);
+};
+const run=n=>{let l;for(let k=0;k<n;k++)l=playOne();drawOdds(l)};
+const resetOdds=n=>{wins=T.map(()=>0);played=0;calcExact();$('o-last').innerHTML='&nbsp;';n?run(n):drawOdds()};
+$('o-1').onclick=()=>run(1);$('o-100').onclick=()=>run(100);$('o-10k').onclick=()=>run(10000);$('o-reset').onclick=()=>resetOdds(0);
+$('o-r').oninput=e=>{T[0].r=+e.target.value;$('o-rv').textContent=e.target.value;resetOdds(200)};
+resetOdds(200);
+
+/* 2. False alarms: 1,000 cases, 10 real, fixed seed so everyone sees the same picture. */
+let seed=20140713;
+const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const gauss=()=>Math.sqrt(-2*Math.log(rnd()))*Math.cos(2*Math.PI*rnd());
+const N=1000,cases=Array.from({length:N},()=>({z:gauss(),bad:false}));
+for(let k=0;k<10;){const i=Math.floor(rnd()*N);if(!cases[i].bad){cases[i].bad=true;k++}}
+$('a-dots').innerHTML=cases.map(()=>'<i></i>').join('');
+const dots=[...$('a-dots').children];
+let up=1.6,down=0;
+const drawAlarms=()=>{
+  const t=+$('a-t').value;let hit=0,fa=0;
+  cases.forEach((c,i)=>{const on=c.z+(c.bad?up:-down)>t;dots[i].className=c.bad?(on?'hit':'miss'):(on?'fa':'');if(on)c.bad?hit++:fa++});
+  const n=hit+fa;
+  $('a-n').textContent=fmt(n);$('a-h').textContent=hit+' of 10';$('a-f').textContent=fmt(fa);
+  $('a-x').textContent=n?(fa===n?'all':fa===0?'none':Math.min(9,Math.max(1,Math.round(fa/n*10)))+' in 10')+'':'none';
+  $('a-k').textContent=hit+' of the 10';$('a-rest').hidden=hit===10;
+};
+const setModel=m=>{up=m?2.25:1.6;down=m?.65:0;$('a-m0').setAttribute('aria-pressed',!m);$('a-m1').setAttribute('aria-pressed',!!m);drawAlarms()};
+$('a-m0').onclick=()=>setModel(0);$('a-m1').onclick=()=>setModel(1);$('a-t').oninput=drawAlarms;
+drawAlarms();
+
+/* 3. Compounding errors. */
+const drawChain=()=>{
+  const a=+$('c-a').value/100,s=+$('c-s').value,c=+$('c-c').value/100;
+  const step=1-(1-a)*(1-c),end=step**s;
+  $('c-av').textContent=$('c-a').value+'%';$('c-sv').textContent=s;$('c-cv').textContent=$('c-c').value+'% of mistakes';
+  $('c-big').textContent=pct(end);$('c-end').textContent='After step '+s;
+  $('c-st').innerHTML=Array.from({length:s+1},(_,k)=>`<i style="height:${step**k*100}%"></i>`).join('');
+  $('c-a2').textContent=$('c-a').value+'%';$('c-s2').textContent=s+(s===1?' step':' steps');$('c-r2').textContent=Math.round(end*100)+' of 100';
+};
+['c-a','c-s','c-c'].forEach(id=>$(id).oninput=drawChain);
+drawChain();
+
+/* 4. Shelf life: chance still true = 0.5 ^ (months / half-life). */
+const F=[{n:"This quarter's price list",h:3},{n:'Who reports to whom',h:9},{n:'Travel and expense policy',h:18},{n:'The boiling point of water',h:Infinity}];
+const drawShelf=()=>{
+  const m=+$('s-m').value,lab=m+(m===1?' month':' months');let stale=0;
+  $('s-rows').innerHTML=F.map(f=>{
+    const p=f.h===Infinity?1:.5**(m/f.h),cls=p<.5?'old':p<.75?'mid':'';if(p<.5)stale++;
+    return `<div class="f ${cls}"><div>${f.n}<small>${f.h===Infinity?"Doesn't expire":'Half-life '+f.h+' months'}</small></div><div class="t"><i style="width:${p*100}%"></i></div><span class="v">${pct(p)}</span><em>${p<.5?'Re-verify':p<.75?'Check first':'Trust'}</em></div>`}).join('');
+  $('s-mv').textContent=lab;$('s-m2').textContent=m?lab+' on':'Today';$('s-k').textContent=(stale||'none')+' of these 4';
+};
+$('s-m').oninput=drawShelf;
+drawShelf();
+}
+</script>
 </body>
 </html>
