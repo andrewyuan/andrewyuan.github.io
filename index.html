@@ -1,14 +1,27 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Andrew Yuan &mdash; Head of Decision Science</title>
-  <meta name="description" content="Andrew Yuan &mdash; Head of Decision Science, Asia Pacific. Building AI systems that reason, not just retrieve." />
-  <meta property="og:title" content="Andrew Yuan &mdash; Head of Decision Science" />
-  <meta property="og:description" content="Building AI systems that reason, not just retrieve." />
+  <title>Andrew Yuan &mdash; Head of Decision Science, Asia Pacific</title>
+  <meta name="description" content="Andrew Yuan, Head of Decision Science, Asia Pacific. Building AI systems that reason, not just retrieve: case studies and the problems I think about." />
+  <link rel="canonical" href="https://andrewyuan.github.io/" />
+  <meta name="theme-color" content="#050508" />
+
+  <!-- Link previews (LinkedIn, Slack, X) -->
   <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Andrew Yuan" />
   <meta property="og:url" content="https://andrewyuan.github.io/" />
+  <meta property="og:title" content="Andrew Yuan &mdash; Head of Decision Science, Asia Pacific" />
+  <meta property="og:description" content="Building AI systems that reason, not just retrieve." />
+  <meta property="og:image" content="https://andrewyuan.github.io/img/og-card.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Andrew Yuan, Head of Decision Science, Asia Pacific" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"Person","name":"Andrew Yuan","jobTitle":"Head of Decision Science, Asia Pacific","url":"https://andrewyuan.github.io/","sameAs":["https://www.linkedin.com/in/andrewgky","https://github.com/andrewyuan"]}
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -16,317 +29,234 @@
 </head>
 <body>
 
-  <!-- 3D Particle Canvas fixed z-index 0 -->
-  <canvas id="particle-canvas"></canvas>
-
-  <!-- Film grain overlay -->
+  <canvas id="particle-canvas" aria-hidden="true"></canvas>
   <div class="grain" aria-hidden="true"></div>
-
-  <!-- Vignette overlay -->
   <div class="vignette" aria-hidden="true"></div>
 
-  <!-- Navigation hidden until scrollY > 50vh -->
-  <nav class="nav" id="nav">
+  <nav class="nav" id="nav" aria-label="Site">
     <div class="nav-inner">
-      <a href="#" class="nav-logo">
-        <img src="img/tenfold.png" alt="TenFold" />
-      </a>
-      <ul class="nav-links" id="nav-links">
+      <a href="#" class="nav-logo">Andrew Yuan</a>
+      <ul class="nav-links">
         <li><a href="#work">Work</a></li>
+        <li><a href="#focus">How I think</a></li>
         <li><a href="#about">About</a></li>
-        <li><a href="#focus">Focus</a></li>
-        <li><a href="#connect">Connect</a></li>
       </ul>
     </div>
   </nav>
 
-  <!-- Hero -->
-  <section class="hero" id="hero">
-    <div class="hero-content">
-      <p class="hero-role">Head of Decision Science, Asia Pacific</p>
-      <h1 class="hero-name">Andrew Yuan</h1>
-      <p class="hero-tagline">
-        <span id="hero-typed"></span><span class="typed-cursor" aria-hidden="true"></span>
-      </p>
-      <div class="hero-stats">
-        <div class="stat-item">
-          <span class="stat-num">3</span>
-          <span class="stat-label">Continents</span>
+  <main>
+    <section class="hero" id="hero">
+      <div class="hero-content" id="hero-content" data-quiet>
+        <p class="hero-role">Head of Decision Science, Asia Pacific</p>
+        <h1 class="hero-name">Andrew Yuan</h1>
+        <p class="hero-tagline">
+          <span id="hero-typed">Building AI systems that reason, not just retrieve.</span><span class="typed-cursor" aria-hidden="true"></span>
+        </p>
+        <div class="hero-cta">
+          <a href="#work" class="btn btn-primary">See my work</a>
+          <a href="#focus" class="btn btn-ghost">How I think</a>
         </div>
-        <div class="stat-divider" aria-hidden="true"></div>
-        <div class="stat-item">
-          <span class="stat-num">12</span>
-          <span class="stat-label">Markets</span>
+        <p class="hero-hint" aria-hidden="true"><span class="hint-mouse">Move through the field &middot; click anywhere to send a ripple</span><span class="hint-touch">Tap the field to send a ripple</span></p>
+      </div>
+      <div class="hero-scroll-indicator" aria-hidden="true"></div>
+    </section>
+
+    <section class="section" id="work">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label reveal">Work</span>
+          <h2 class="section-heading reveal reveal-delay-1">From prototype to production.</h2>
+          <p class="section-sub reveal reveal-delay-2">Three products I built and still run.</p>
         </div>
-        <div class="stat-divider" aria-hidden="true"></div>
-        <div class="stat-item">
-          <span class="stat-num">1</span>
-          <span class="stat-label">Patent</span>
-        </div>
-      </div>
-      <div class="hero-cta">
-        <a href="#work" class="btn btn-primary">See my work</a>
-        <a href="#connect" class="btn btn-ghost">Get in touch</a>
-      </div>
-    </div>
-    <div class="hero-scroll-indicator" aria-hidden="true"></div>
-  </section>
 
-  <!-- Work -->
-  <section class="section" id="work">
-    <div class="container">
-      <div class="section-header">
-        <span class="section-label reveal">Selected Work</span>
-        <h2 class="section-heading reveal reveal-delay-1">From prototype to production.</h2>
-        <p class="section-sub reveal reveal-delay-2">Live AI products, interactive visualizations, and published research.</p>
-      </div>
-
-      <!-- Primary stacked projects -->
-      <div class="project-featured">
-
-        <a href="https://tenfold-ai.com/" target="_blank" rel="noopener noreferrer" class="project-card reveal">
-          <div class="project-card-img">
-            <img src="img/Screenshot%202026-03-17%20233614.png" alt="TenFold deep equity research platform" loading="lazy" />
-          </div>
-          <div class="project-card-body">
-            <div class="project-tags">
-              <span class="badge-live">&#x2022; Live</span>
-              <span class="project-category">GenAI &middot; Equity Research</span>
+        <div class="project-featured">
+          <article class="project-card case reveal">
+            <a class="project-card-img" href="https://tenfold-ai.com/" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+              <img src="img/tenfold.webp" width="960" height="548" alt="" loading="lazy" decoding="async" />
+            </a>
+            <div class="project-card-body">
+              <div class="project-tags">
+                <span class="badge-live">&#x2022; Live</span>
+                <span class="project-category">GenAI &middot; Equity research</span>
+              </div>
+              <h3><a href="https://tenfold-ai.com/" target="_blank" rel="noopener noreferrer">TenFold &mdash; Deep Equity Research</a></h3>
+              <p class="case-desc">An equity research platform that runs AI market scans, classifies each stock by strategy, and scores it on analyst upside and several other factors.</p>
+              <div class="case-actions">
+                <a class="project-link" href="https://tenfold-ai.com/" target="_blank" rel="noopener noreferrer">Visit tenfold-ai.com &rarr;</a>
+              </div>
             </div>
-            <h3>TenFold &mdash; Deep Equity Research</h3>
-            <p>An AI-powered equity research platform generating deep market scans with strategy classifications, analyst upside, and multi-factor scoring&mdash;fully automated.</p>
-            <span class="project-link">Visit tenfold-ai.com &rarr;</span>
-          </div>
-        </a>
-
-        <a href="https://yieldcentralsg.tenfold-ai.com/" target="_blank" rel="noopener noreferrer" class="project-card reveal">
-          <div class="project-card-img">
-            <img src="img/yieldcentral.png" alt="Yield Central SG every yield in Singapore one table" loading="lazy" />
-          </div>
-          <div class="project-card-body">
-            <div class="project-tags">
-              <span class="badge-live">&#x2022; Live</span>
-              <span class="project-category">FinTech &middot; Singapore</span>
-            </div>
-            <h3>Yield Central SG</h3>
-            <p>Every yield instrument in Singapore in one table. Compare 37 instruments across 5 categories with yield ranges, setup complexity, and risk profiles.</p>
-            <span class="project-link">Visit yieldcentralsg.tenfold-ai.com &rarr;</span>
-          </div>
-        </a>
-
-        <a href="https://healthshieldsg.tenfold-ai.com/" target="_blank" rel="noopener noreferrer" class="project-card reveal">
-          <div class="project-card-img">
-            <img src="img/healthshield.png" alt="HealthShield SG Singapore health insurance plan comparison" loading="lazy" />
-          </div>
-          <div class="project-card-body">
-            <div class="project-tags">
-              <span class="badge-live">&#x2022; Live</span>
-              <span class="project-category">HealthTech &middot; Singapore</span>
-            </div>
-            <h3>HealthShield SG</h3>
-            <p>A walkthrough simulator for Singapore&rsquo;s Integrated Shield Plan. Compare all four plan tiers with real-time bill breakdowns and hospital access maps.</p>
-            <span class="project-link">Visit healthshieldsg.tenfold-ai.com &rarr;</span>
-          </div>
-        </a>
-
-        <a href="projects/world-history/" class="project-card reveal">
-          <div class="project-card-img">
-            <img src="img/Rivers%20of%20Civilization.png" alt="Rivers of Civilization interactive world history timeline" loading="lazy" />
-          </div>
-          <div class="project-card-body">
-            <div class="project-tags">
-              <span class="project-category">Interactive &middot; World History</span>
-            </div>
-            <h3>Rivers of Civilization</h3>
-            <p>Civilizations rendered as rivers that converge, diverge, and reshape the map of human progress across time and geography.</p>
-            <span class="project-link">Explore &rarr;</span>
-          </div>
-        </a>
-
-        <a href="projects/fifa/FWC2018_prediction.html" class="project-card reveal">
-          <div class="project-card-img">
-            <img src="img/FWC2018.png" alt="2018 FIFA World Cup Prediction" loading="lazy" />
-          </div>
-          <div class="project-card-body">
-            <div class="project-tags">
-              <span class="project-category">D3.js &middot; Machine Learning</span>
-            </div>
-            <h3>2018 FIFA World Cup Prediction</h3>
-            <p>Predicting World Cup Russia with ML models and tournament simulations. Full interactive visualization with real-time probability updates.</p>
-            <span class="project-link">Explore &rarr;</span>
-          </div>
-        </a>
-
-      </div>
-
-      <!-- Secondary 3-column grid -->
-      <div class="project-secondary">
-
-        <a href="projects/fifa/EDAV-project.html" class="project-card project-card-sm reveal">
-          <div class="project-card-img">
-            <img src="img/datavis3.png" alt="2014 FIFA World Cup Prediction" loading="lazy" />
-          </div>
-          <div class="project-card-body">
-            <div class="project-tags">
-              <span class="badge-economist">&#x2022; The Economist</span>
-              <span class="project-category">D3.js</span>
-            </div>
-            <h3>2014 FIFA World Cup Prediction</h3>
-            <p>Simulating every possible outcome to predict the winner. Featured by The Economist&rsquo;s Daily Chart.</p>
-            <span class="project-link">Explore &rarr;</span>
-          </div>
-        </a>
-
-        <a href="projects/fifa/methodology.html" class="project-card project-card-sm reveal reveal-delay-1">
-          <div class="project-card-img">
-            <img src="img/PredictiveModeling.png" alt="Predictive modeling methodology" loading="lazy" />
-          </div>
-          <div class="project-card-body">
-            <div class="project-tags">
-              <span class="project-category">Methodology &middot; Statistics</span>
-            </div>
-            <h3>Predictive Modeling</h3>
-            <p>The estimation methodology behind the predictions&mdash;logistic regression, naive Bayes, and probability modeling.</p>
-            <span class="project-link">View &rarr;</span>
-          </div>
-        </a>
-
-        <a href="projects/fifa/EDAV-assignment2.html" class="project-card project-card-sm reveal reveal-delay-2">
-          <div class="project-card-img">
-            <img src="img/datavis2.png" alt="Machine learning match outcome model" loading="lazy" />
-          </div>
-          <div class="project-card-body">
-            <div class="project-tags">
-              <span class="project-category">Machine Learning &middot; D3.js</span>
-            </div>
-            <h3>Match Outcome Modeling</h3>
-            <p>Modeling international soccer match outcomes with logistic regression and exploratory data analysis.</p>
-            <span class="project-link">View &rarr;</span>
-          </div>
-        </a>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- About -->
-  <section class="section" id="about">
-    <div class="container">
-      <span class="section-label reveal">About</span>
-      <h2 class="section-heading reveal reveal-delay-1">Data &rarr; Decisions.<br>That&rsquo;s the whole job.</h2>
-      <div class="about-grid reveal reveal-delay-2">
-        <div class="about-text-col">
-          <p>Three continents, multiple industries&mdash;from <strong>banking systems in S&atilde;o Paulo</strong> to <strong>ML models on Wall Street</strong> to <strong>decision science across Asia Pacific</strong>. I&rsquo;ve spent my career at the intersection of data and the decisions organizations can&rsquo;t afford to get wrong.</p>
-          <p>Right now I&rsquo;m focused on what comes after traditional AI: systems that <strong>maintain persistent knowledge</strong>, reason about scenarios, and help organizations think better. Patent holder, MIT-credentialed, and the person whose World Cup prediction model ended up in <em>The Economist</em>.</p>
-        </div>
-        <div class="about-metrics">
-          <div class="metric-card">
-            <span class="metric-num">30<span class="metric-plus">+</span></span>
-            <span class="metric-label">Data Scientists &amp; Engineers</span>
-          </div>
-          <div class="metric-card">
-            <span class="metric-num">12</span>
-            <span class="metric-label">Markets Covered</span>
-          </div>
-          <div class="metric-card">
-            <span class="metric-num">3</span>
-            <span class="metric-label">Continents</span>
-          </div>
-          <div class="metric-card">
-            <span class="metric-num">1</span>
-            <span class="metric-label">Patent Granted</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Focus -->
-  <section class="section focus-section" id="focus">
-    <div class="focus-stage">
-      <div class="container focus-stage-inner">
-        <div class="focus-header">
-          <span class="section-label reveal">Focus</span>
-          <h2 class="section-heading reveal reveal-delay-1">What I&rsquo;m Researching</h2>
-        </div>
-        <div class="focus-constellation" id="focus-constellation">
-          <svg class="focus-lines" aria-hidden="true" focusable="false">
-            <path class="focus-path focus-path-1" data-focus-path="0" pathLength="1"></path>
-            <path class="focus-path focus-path-2" data-focus-path="1" pathLength="1"></path>
-            <path class="focus-path focus-path-3" data-focus-path="2" pathLength="1"></path>
-            <path class="focus-path focus-path-4" data-focus-path="3" pathLength="1"></path>
-            <path class="focus-path focus-path-5" data-focus-path="4" pathLength="1"></path>
-            <path class="focus-path focus-path-6" data-focus-path="5" pathLength="1"></path>
-          </svg>
-          <div class="focus-sun-anchor" aria-hidden="true"></div>
-          <article class="focus-card" data-focus-card="0">
-            <div class="focus-icon">&#x1F9EC;</div>
-            <span class="focus-kicker">Thread 01</span>
-            <h3>Enterprise Knowledge Architecture</h3>
-            <p>The hard problem isn&rsquo;t storing what an organization knows &mdash; it&rsquo;s encoding <em>how</em> it thinks. Procedures, reasoning heuristics, exception patterns, the implicit logic a senior expert applies but never documents. Current approaches flatten this into vectors and lose the structure that makes it useful.</p>
           </article>
-          <article class="focus-card" data-focus-card="1">
-            <div class="focus-icon">&#x1FA9E;</div>
-            <span class="focus-kicker">Thread 02</span>
-            <h3>Self-Evolving Intelligence</h3>
-            <p>Agents that don&rsquo;t just execute &mdash; they watch themselves work, detect where their reasoning broke down, and rewrite their own cognitive architecture. Not prompt tuning. Genuine metacognition: AI that develops judgment about when to apply which approach, and when to stop and say &lsquo;I need help.&rsquo;</p>
+
+          <article class="project-card case reveal">
+            <a class="project-card-img" href="https://yieldcentralsg.tenfold-ai.com/" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+              <img src="img/yieldcentral.webp" width="960" height="600" alt="" loading="lazy" decoding="async" />
+            </a>
+            <div class="project-card-body">
+              <div class="project-tags">
+                <span class="badge-live">&#x2022; Live</span>
+                <span class="project-category">FinTech &middot; AI agents</span>
+              </div>
+              <h3><a href="https://yieldcentralsg.tenfold-ai.com/" target="_blank" rel="noopener noreferrer">Yield Central SG</a></h3>
+              <p class="case-desc">Every yield instrument in Singapore in one table: 37 instruments across 5 categories, with rates gathered by AI agents from bank websites and live APIs.</p>
+              <div class="case-actions">
+                <a class="project-link" href="https://yieldcentralsg.tenfold-ai.com/" target="_blank" rel="noopener noreferrer">Visit yieldcentralsg.tenfold-ai.com &rarr;</a>
+              </div>
+            </div>
           </article>
-          <article class="focus-card" data-focus-card="2">
-            <div class="focus-icon">&#x23F0;</div>
-            <span class="focus-kicker">Thread 03</span>
-            <h3>Temporal Reasoning &amp; Belief Decay</h3>
-            <p>AI treats knowledge as static. Enterprise reality: facts expire, policies shift, context changes quarterly. The unsolved problem &mdash; systems that track <em>when</em> they learned something, model how confidence degrades over time, and actively distrust their own stale beliefs before they cause harm.</p>
-          </article>
-          <article class="focus-card" data-focus-card="3">
-            <div class="focus-icon">&#x1F52D;</div>
-            <span class="focus-kicker">Thread 04</span>
-            <h3>Institutional Cognition Capture</h3>
-            <p>LLMs trained on the public internet produce generic thinking. The real edge is capturing reasoning that exists nowhere in writing &mdash; the heuristics a 20-year veteran applies intuitively, the decision patterns embedded in team dynamics, the strategic logic an organization has never articulated but acts on daily.</p>
-          </article>
-          <article class="focus-card" data-focus-card="4">
-            <div class="focus-icon">&#x1F4D0;</div>
-            <span class="focus-kicker">Thread 05</span>
-            <h3>The Evaluation Problem</h3>
-            <p>We can measure whether AI classifies correctly. We cannot measure whether it <em>thinks well</em>. For strategic reasoning, insight generation, decision support &mdash; there are no reliable metrics. If you can&rsquo;t evaluate whether your AI system is actually helping on hard problems, everything else is theater.</p>
-          </article>
-          <article class="focus-card" data-focus-card="5">
-            <div class="focus-icon">&#x1F310;</div>
-            <span class="focus-kicker">Thread 06</span>
-            <h3>Autonomous Task Orchestration</h3>
-            <p>Single agents hit walls. But the harder problem isn&rsquo;t coordination &mdash; it&rsquo;s <em>trust negotiation</em>. When specialist agents disagree, who arbitrates? When one agent&rsquo;s output is another&rsquo;s input, who validates the handoff? Building reliable multi-agent systems requires solving the same organizational trust problems that make human teams hard.</p>
+
+          <article class="project-card case reveal">
+            <a class="project-card-img" href="https://healthshieldsg.tenfold-ai.com/" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+              <img src="img/healthshield.webp" width="960" height="521" alt="" loading="lazy" decoding="async" />
+            </a>
+            <div class="project-card-body">
+              <div class="project-tags">
+                <span class="badge-live">&#x2022; Live</span>
+                <span class="project-category">HealthTech &middot; Simulation</span>
+              </div>
+              <h3><a href="https://healthshieldsg.tenfold-ai.com/" target="_blank" rel="noopener noreferrer">HealthShield SG</a></h3>
+              <p class="case-desc">A walkthrough simulator for Singapore&rsquo;s Integrated Shield Plans: four plan tiers side by side, with bill breakdowns and a hospital access map.</p>
+              <div class="case-actions">
+                <a class="project-link" href="https://healthshieldsg.tenfold-ai.com/" target="_blank" rel="noopener noreferrer">Visit healthshieldsg.tenfold-ai.com &rarr;</a>
+              </div>
+            </div>
           </article>
         </div>
-      </div>
-    </div>
-  </section>
 
-  <!-- Connect -->
-  <section class="section connect-section" id="connect">
-    <div class="container">
-      <div class="connect-divider reveal"></div>
-      <h2 class="section-heading reveal reveal-delay-1">Let&rsquo;s build something.</h2>
-      <div class="connect-links reveal reveal-delay-3">
-        <a href="https://www.linkedin.com/in/andrewgky" target="_blank" rel="noopener noreferrer" class="connect-btn">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
-          </svg>
-          LinkedIn
-        </a>
-        <a href="https://github.com/andrewyuan" target="_blank" rel="noopener noreferrer" class="connect-btn">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
-          </svg>
-          GitHub
-        </a>
-        <a href="mailto:andrew.gk.yuan@gmail.com" class="connect-btn">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
-          </svg>
-          Email
-        </a>
+        <div class="section-header section-header-sm">
+          <span class="section-label reveal">Earlier work</span>
+        </div>
+        <div class="project-secondary">
+          <a href="projects/world-history/" class="project-card project-card-sm reveal">
+            <div class="project-card-img"><img src="img/rivers.webp" width="960" height="550" alt="Rivers of Civilization streamgraph" loading="lazy" decoding="async" /></div>
+            <div class="project-card-body">
+              <div class="project-tags"><span class="project-category">Interactive &middot; D3</span></div>
+              <h3>Rivers of Civilization</h3>
+              <p>World history as a streamgraph: civilizations converge, diverge and reshape the map, 3500&nbsp;BCE to today.</p>
+              <span class="project-link">Explore &rarr;</span>
+            </div>
+          </a>
+          <a href="projects/fifa/FWC2018_prediction.html" class="project-card project-card-sm reveal reveal-delay-1">
+            <div class="project-card-img"><img src="img/fwc2018.webp" width="960" height="481" alt="2018 World Cup prediction" loading="lazy" decoding="async" /></div>
+            <div class="project-card-body">
+              <div class="project-tags"><span class="project-category">Machine learning &middot; D3</span></div>
+              <h3>2018 World Cup Prediction</h3>
+              <p>Machine-learning models and tournament simulation, with probabilities updated as the tournament played out.</p>
+              <span class="project-link">Explore &rarr;</span>
+            </div>
+          </a>
+          <a href="projects/fifa/EDAV-project.html" class="project-card project-card-sm reveal reveal-delay-2">
+            <div class="project-card-img"><img src="img/wc2014.webp" width="960" height="540" alt="2014 World Cup prediction" loading="lazy" decoding="async" /></div>
+            <div class="project-card-body">
+              <div class="project-tags"><span class="project-category">Simulation &middot; D3</span></div>
+              <h3>2014 World Cup Prediction</h3>
+              <p>Simulating every possible outcome of the tournament to predict the winner.</p>
+              <span class="project-link">Explore &rarr;</span>
+            </div>
+          </a>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+
+    <section class="section focus-section" id="focus">
+      <div class="focus-stage">
+        <div class="container focus-stage-inner">
+          <div class="focus-header">
+            <span class="section-label reveal">How I think</span>
+            <h2 class="section-heading reveal reveal-delay-1">What I&rsquo;m Engineering Next</h2>
+          </div>
+          <div class="focus-constellation" id="focus-constellation" role="region" aria-roledescription="carousel" aria-label="Six problems I think about. Use the left and right arrow keys to turn." tabindex="0">
+            <svg class="focus-lines" aria-hidden="true" focusable="false">
+              <path class="focus-path focus-path-1" data-focus-path="0" pathLength="1"></path>
+              <path class="focus-path focus-path-2" data-focus-path="1" pathLength="1"></path>
+              <path class="focus-path focus-path-3" data-focus-path="2" pathLength="1"></path>
+              <path class="focus-path focus-path-4" data-focus-path="3" pathLength="1"></path>
+              <path class="focus-path focus-path-5" data-focus-path="4" pathLength="1"></path>
+              <path class="focus-path focus-path-6" data-focus-path="5" pathLength="1"></path>
+            </svg>
+            <div class="focus-sun-anchor" aria-hidden="true"></div>
+            <article class="focus-card" data-focus-card="0" role="group" aria-roledescription="slide" aria-label="1 of 6">
+              <div class="focus-icon" aria-hidden="true">&#x1F9EC;</div>
+              <span class="focus-kicker">Thread 01</span>
+              <h3>Enterprise Knowledge Architecture</h3>
+              <p>The hard problem isn&rsquo;t storing what an organization knows &mdash; it&rsquo;s encoding <em>how</em> it thinks. Procedures, reasoning heuristics, exception patterns, the implicit logic a senior expert applies but never documents. Current approaches flatten this into vectors and lose the structure that makes it useful.</p>
+            </article>
+            <article class="focus-card" data-focus-card="1" role="group" aria-roledescription="slide" aria-label="2 of 6">
+              <div class="focus-icon" aria-hidden="true">&#x1FA9E;</div>
+              <span class="focus-kicker">Thread 02</span>
+              <h3>Self-Evolving Intelligence</h3>
+              <p>Agents that don&rsquo;t just execute &mdash; they watch themselves work, detect where their reasoning broke down, and rewrite their own cognitive architecture. Not prompt tuning. Genuine metacognition: AI that develops judgment about when to apply which approach, and when to stop and say &lsquo;I need help.&rsquo;</p>
+            </article>
+            <article class="focus-card" data-focus-card="2" role="group" aria-roledescription="slide" aria-label="3 of 6">
+              <div class="focus-icon" aria-hidden="true">&#x23F0;</div>
+              <span class="focus-kicker">Thread 03</span>
+              <h3>Temporal Reasoning &amp; Belief Decay</h3>
+              <p>AI treats knowledge as static. Enterprise reality: facts expire, policies shift, context changes quarterly. The unsolved problem &mdash; systems that track <em>when</em> they learned something, model how confidence degrades over time, and actively distrust their own stale beliefs before they cause harm.</p>
+            </article>
+            <article class="focus-card" data-focus-card="3" role="group" aria-roledescription="slide" aria-label="4 of 6">
+              <div class="focus-icon" aria-hidden="true">&#x1F52D;</div>
+              <span class="focus-kicker">Thread 04</span>
+              <h3>Institutional Cognition Capture</h3>
+              <p>LLMs trained on the public internet produce generic thinking. The real edge is capturing reasoning that exists nowhere in writing &mdash; the heuristics a 20-year veteran applies intuitively, the decision patterns embedded in team dynamics, the strategic logic an organization has never articulated but acts on daily.</p>
+            </article>
+            <article class="focus-card" data-focus-card="4" role="group" aria-roledescription="slide" aria-label="5 of 6">
+              <div class="focus-icon" aria-hidden="true">&#x1F4D0;</div>
+              <span class="focus-kicker">Thread 05</span>
+              <h3>The Evaluation Problem</h3>
+              <p>We can measure whether AI classifies correctly. We cannot measure whether it <em>thinks well</em>. For strategic reasoning, insight generation, decision support &mdash; there are no reliable metrics. If you can&rsquo;t evaluate whether your AI system is actually helping on hard problems, everything else is theater.</p>
+            </article>
+            <article class="focus-card" data-focus-card="5" role="group" aria-roledescription="slide" aria-label="6 of 6">
+              <div class="focus-icon" aria-hidden="true">&#x1F310;</div>
+              <span class="focus-kicker">Thread 06</span>
+              <h3>Autonomous Task Orchestration</h3>
+              <p>Single agents hit walls. But the harder problem isn&rsquo;t coordination &mdash; it&rsquo;s <em>trust negotiation</em>. When specialist agents disagree, who arbitrates? When one agent&rsquo;s output is another&rsquo;s input, who validates the handoff? Building reliable multi-agent systems requires solving the same organizational trust problems that make human teams hard.</p>
+            </article>
+          </div>
+          <div class="orbit-controls is-hidden" id="orbit-controls">
+            <div class="orbit-row">
+              <button type="button" class="orbit-btn" data-orbit-step="-1" aria-label="Previous thread">&larr;</button>
+              <button type="button" class="orbit-dot" data-orbit-go="0" aria-label="Thread 01: Enterprise Knowledge Architecture">01</button>
+              <button type="button" class="orbit-dot" data-orbit-go="1" aria-label="Thread 02: Self-Evolving Intelligence">02</button>
+              <button type="button" class="orbit-dot" data-orbit-go="2" aria-label="Thread 03: Temporal Reasoning &amp; Belief Decay">03</button>
+              <button type="button" class="orbit-dot" data-orbit-go="3" aria-label="Thread 04: Institutional Cognition Capture">04</button>
+              <button type="button" class="orbit-dot" data-orbit-go="4" aria-label="Thread 05: The Evaluation Problem">05</button>
+              <button type="button" class="orbit-dot" data-orbit-go="5" aria-label="Thread 06: Autonomous Task Orchestration">06</button>
+              <button type="button" class="orbit-btn" data-orbit-step="1" aria-label="Next thread">&rarr;</button>
+            </div>
+            <p class="orbit-hint" aria-hidden="true"><span class="hint-mouse">Drag the orbit, click a card, or use &larr; &rarr;</span><span class="hint-touch">Swipe the orbit or tap a number</span></p>
+          </div>
+          <p class="sr-only" id="orbit-status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section about-section" id="about">
+      <div class="container about-inner">
+        <div class="connect-divider reveal"></div>
+        <span class="section-label reveal">About</span>
+        <p class="about-text reveal reveal-delay-1" data-quiet>I&rsquo;m Head of Decision Science, Asia Pacific, leading a team of data scientists and engineers across the region&rsquo;s markets. I started as an engineer, built banking systems in S&atilde;o Paulo, then machine-learning models on Wall Street. I still build things myself: TenFold, Yield Central and HealthShield are products I built and run.</p>
+        <ul class="about-facts reveal reveal-delay-2" data-quiet>
+          <li>One granted patent.</li>
+          <li>The Economist&rsquo;s Daily Chart featured my 2014 World Cup prediction model.</li>
+        </ul>
+        <h2 class="section-heading reveal reveal-delay-2">Let&rsquo;s build something.</h2>
+        <p class="about-open reveal reveal-delay-2" data-quiet>Always glad to talk with teams putting AI into production in regulated industries.</p>
+        <div class="connect-links reveal reveal-delay-3">
+          <a href="https://www.linkedin.com/in/andrewgky" target="_blank" rel="noopener noreferrer" class="connect-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+            LinkedIn
+          </a>
+          <a href="https://github.com/andrewyuan" target="_blank" rel="noopener noreferrer" class="connect-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+            GitHub
+          </a>
+          <a href="mailto:andrew.gk.yuan@gmail.com" class="connect-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            Email
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
 
   <footer class="footer">
     <div class="container">

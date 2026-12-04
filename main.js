@@ -1,7 +1,8 @@
-﻿/* ============================================================
-   Andrew Yuan — Cinematic Portfolio Scripts
-   3D Particle Canvas, scroll morphing, typed tagline,
-   nav reveal, scroll reveal, card tilt.
+/* ============================================================
+   Andrew Yuan — homepage
+   3D particle canvas that answers the pointer (gravity, click ripples),
+   an orbit of six threads to turn,
+   typed tagline, nav reveal, scroll reveal, card tilt.
    ============================================================ */
 
 (function () {
@@ -10,14 +11,50 @@
   // ===== 3D PARTICLE CANVAS =================================
   var canvas = document.getElementById('particle-canvas');
   var ctx = canvas.getContext('2d');
-  var W, H;
+  var W, H, DPR = 1;
+  var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Quiet zones: text blocks marked data-quiet get a soft dark pool behind them, and particles
+  // thin out there, so copy stays readable over the field. Measured every frame (a handful of rects).
+  var quietEls = Array.prototype.slice.call(document.querySelectorAll('[data-quiet]'));
+  var zones = [];
+  function measureZones() {
+    zones.length = 0;
+    for (var qi = 0; qi < quietEls.length; qi++) {
+      var r = quietEls[qi].getBoundingClientRect();
+      if (r.bottom < -80 || r.top > H + 80 || r.width === 0) continue;
+      zones.push({ cx: r.left + r.width / 2, cy: r.top + r.height / 2, rx: r.width / 2 + 64, ry: r.height / 2 + 52 });
+    }
+  }
 
   function resize() {
-    W = canvas.width  = window.innerWidth;
-    H = canvas.height = window.innerHeight;
+    W = window.innerWidth;
+    H = window.innerHeight;
+    // Sharp on high-density screens; capped so phones don't pay for 3x fill.
+    DPR = Math.min(window.devicePixelRatio || 1, W < 760 ? 1.5 : 2);
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   }
   resize();
   window.addEventListener('resize', resize, { passive: true });
+
+  // Pointer: gentle parallax on the whole field, plus a slow vortex around the cursor (mouse only).
+  var ptrX = 0, ptrY = 0, ptrSX = 0, ptrSY = 0;
+  var mx = -9999, my = -9999, mouseIn = false, lastMove = 0, gravity = 0;
+  window.addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse') return;
+    ptrX = e.clientX / W * 2 - 1;
+    ptrY = e.clientY / H * 2 - 1;
+    mx = e.clientX;
+    my = e.clientY;
+    mouseIn = true;
+    lastMove = time;
+  }, { passive: true });
+  document.addEventListener('mouseout', function (e) { if (!e.relatedTarget) mouseIn = false; });
+  window.addEventListener('blur', function () { mouseIn = false; });
 
   var N = 250;
   var FOCAL = 600;
@@ -122,6 +159,8 @@
       driftPx: Math.random() * Math.PI * 2,
       driftPy: Math.random() * Math.PI * 2,
       driftPz: Math.random() * Math.PI * 2,
+      ox: 0, oy: 0, ovx: 0, ovy: 0,   // screen-space push from the pointer and ripples
+      glow: 0,
       galaxyR: galaxyColor.r, galaxyG: galaxyColor.g, galaxyB: galaxyColor.b
     });
   }
@@ -230,6 +269,11 @@
     }
   }
 
+  // ===== HOW I THINK: AN ORBIT YOU CAN TURN ==================
+  // The six threads spiral out of the sun while the galaxy forms (that part follows the scroll).
+  // Then they sit on a ring the visitor turns: drag or swipe with a flick, click a card,
+  // the 01-06 buttons, or the arrow keys. Same JS->CSS contract as the original page: JS sets
+  // --card-* custom properties and state classes, and style.css builds the transform.
   var focusSection = document.getElementById('focus');
   var focusConstellation = document.getElementById('focus-constellation');
   var focusLines = focusConstellation ? focusConstellation.querySelector('.focus-lines') : null;
@@ -237,35 +281,32 @@
   var focusPaths = focusCards.map(function (_, i) {
     return focusConstellation.querySelector('[data-focus-path="' + i + '"]');
   });
-  var focusMotion = [
-    { spawn: 0.55, dir: 1,  turns: 0.48, lockStart: 0.18, lockEnd: 0.30 },
-    { spawn: 1.65, dir: -1, turns: 0.54, lockStart: 0.29, lockEnd: 0.41 },
-    { spawn: 2.75, dir: 1,  turns: 0.60, lockStart: 0.40, lockEnd: 0.52 },
-    { spawn: 3.85, dir: -1, turns: 0.66, lockStart: 0.51, lockEnd: 0.63 },
-    { spawn: 4.80, dir: 1,  turns: 0.72, lockStart: 0.62, lockEnd: 0.74 },
-    { spawn: 5.65, dir: -1, turns: 0.78, lockStart: 0.73, lockEnd: 0.85 }
-  ];
-  var focusReturnStart = 0.86;
-  var focusReturnEnd = 0.98;
+  var orbitControls = document.getElementById('orbit-controls');
+  var orbitDots = Array.prototype.slice.call(document.querySelectorAll('[data-orbit-go]'));
+  var orbitStatus = document.getElementById('orbit-status');
+  var NC = focusCards.length;
+  var STEP = Math.PI * 2 / Math.max(1, NC);
+  var orbitRot = 0;          // continuous: the card at the front is round(orbitRot) mod NC
+  var orbitTarget = 0;
+  var orbitDrag = null;
+  var orbitTouched = false;  // the visitor has turned it at least once
+  var orbitNudged = false;
+  var orbitFront = -1;
+  var orbitAnnounced = 0;
+  var orbitSpacing = 300;    // px of drag that moves the ring by one card
+  var kick = function () {}; // reduced motion: asks for one redraw (set further down)
 
-  function focusSlot(i, w, h) {
-    if (w < 760) {
-      var mobileY = [-260, -156, -52, 52, 156, 260];
-      return { x: 0, y: mobileY[i] };
-    }
-    var spreadX = Math.min(420, w * 0.35);
-    var topY    = -Math.min(205, h * 0.23);
-    var midY    =  Math.min(20, h * 0.025);
-    var bottomY =  Math.min(245, h * 0.27);
-    var slots = [
-      { x: -spreadX, y: topY },
-      { x:  spreadX, y: topY },
-      { x: -spreadX, y: midY },
-      { x:  spreadX, y: midY },
-      { x: -spreadX, y: bottomY },
-      { x:  spreadX, y: bottomY }
-    ];
-    return slots[i];
+  function wrap(n, m) { return ((n % m) + m) % m; }
+  function orbitGo(idx) {
+    var cur = Math.round(orbitTarget);
+    orbitTarget = cur + wrap(idx - cur + NC / 2, NC) - NC / 2;   // shortest way round
+    orbitTouched = true;
+    kick();
+  }
+  function orbitStep(dir) {
+    orbitTarget = Math.round(orbitTarget) + dir;
+    orbitTouched = true;
+    kick();
   }
 
   function focusFormationProgress() {
@@ -276,190 +317,176 @@
   }
 
   function updateFocusConstellation() {
-    if (!focusConstellation || !focusCards.length) return;
+    if (!focusConstellation || !NC) return;
     var p = focusFormationProgress();
-    var detached = p >= (focusReturnStart + 0.015);
-    focusConstellation.classList.toggle('is-detached', detached);
     var rect = focusConstellation.getBoundingClientRect();
     var cw = rect.width;
     var ch = rect.height;
-    var isPhoneAspect = cw <= 900 && (cw / Math.max(1, ch)) <= (10 / 16);
-    focusConstellation.classList.toggle('is-phone-aspect', isPhoneAspect);
+    var narrow = cw < 760;
     var cx = cw / 2;
     var cy = ch / 2;
-    var baseOrbit = Math.min(cw, ch);
+    var Rx = narrow ? cw * 0.62 : Math.min(500, cw * 0.34);
+    var Ry = narrow ? Math.min(64, ch * 0.08) : Math.min(105, ch * 0.11);
+    orbitSpacing = Math.max(120, Rx * 0.87);
     if (focusLines) focusLines.setAttribute('viewBox', '0 0 ' + cw + ' ' + ch);
     focusConstellation.style.setProperty('--focus-sun-opacity', (0.22 + smoothstep(0, 0.15, p) * 0.55).toFixed(3));
 
-    for (var i = 0; i < focusCards.length; i++) {
-      var cfg = focusMotion[i];
-      var card = focusCards[i];
-      var path = focusPaths[i];
-      var spawn = smoothstep(0, 0.08, p);
-      var lock = smoothstep(cfg.lockStart, cfg.lockEnd, p);
-      var returnProgress = smoothstep(focusReturnStart, focusReturnEnd, p);
-      var orbitProgress = clamp(p / Math.max(0.2, cfg.lockStart), 0, 1);
-      var orbitGrow = easeInOut(orbitProgress);
-      var fullTurn = Math.PI * 2;
-      var orbitAngle = cfg.spawn + cfg.dir * (orbitProgress * fullTurn * cfg.turns + lock * fullTurn * 0.12);
-      var orbitRadius = lerp(baseOrbit * 0.035, baseOrbit * 0.31, orbitGrow);
-      var slot = focusSlot(i, cw, ch);
-      var xzRadius = lerp(orbitRadius, Math.max(baseOrbit * 0.18, Math.abs(slot.x)), easeOutCubic(lock));
-      var xOrbit = Math.cos(orbitAngle) * xzRadius;
-      var zOrbit = Math.sin(orbitAngle) * xzRadius * 1.45;
-      var yOrbit = Math.sin(orbitAngle * 0.55 + cfg.spawn) * baseOrbit * 0.026;
-      var x = lerp(xOrbit, slot.x, easeOutCubic(lock));
-      var y = lerp(yOrbit, slot.y, easeInOut(lock));
-      var settle = smoothstep(cfg.lockEnd - (cfg.lockEnd - cfg.lockStart) * 0.24, cfg.lockEnd, p);
-      var z = lerp(zOrbit, 0, settle);
-
-      var mobileReader = 0;
-      var mobileSettle = 0;
-      if (cw < 760) {
-        var nextCfg = focusMotion[i + 1];
-        mobileSettle = smoothstep(cfg.lockStart, cfg.lockEnd, p);
-        var readIn = smoothstep(Math.max(0, cfg.lockStart - 0.04), cfg.lockStart + 0.05, p);
-        var readOut = nextCfg
-          ? smoothstep(nextCfg.lockStart - 0.05, nextCfg.lockStart + 0.05, p)
-          : smoothstep(focusReturnStart - 0.05, focusReturnStart + 0.05, p);
-        mobileReader = readIn * (1 - readOut);
-
-        var mobileSide = (i % 2 === 0) ? -1 : 1;
-        var mobileRow = Math.floor(i / 2);
-        var miniX = mobileSide * Math.min(138, cw * 0.36);
-        var miniY = -Math.min(156, ch * 0.22) + mobileRow * Math.min(84, ch * 0.115);
-        var readY = Math.min(126, ch * 0.18);
-        var targetX = lerp(miniX, 0, mobileReader);
-        var targetY = lerp(miniY, readY, mobileReader);
-        var targetZ = lerp(-baseOrbit * 0.32, 0, mobileReader);
-
-        x = lerp(xOrbit, targetX, mobileSettle);
-        y = lerp(yOrbit, targetY, mobileSettle);
-        z = lerp(zOrbit, targetZ, mobileSettle);
-      }
-
-      if (returnProgress > 0) {
-        var returnEase = easeInOut(returnProgress);
-        var gravityRadius = baseOrbit * (cw < 760 ? 0.12 : 0.16) * (1 + i * 0.035);
-        var gravityAngle = cfg.spawn + cfg.dir * (returnProgress * fullTurn * 0.85 + time * 0.38 + i * 0.18);
-        var gravityX = Math.cos(gravityAngle) * gravityRadius;
-        var gravityZ = Math.sin(gravityAngle) * gravityRadius * 1.35;
-        var gravityY = Math.sin(gravityAngle * 0.65 + cfg.spawn) * baseOrbit * (cw < 760 ? 0.018 : 0.026);
-
-        x = lerp(x, gravityX, returnEase);
-        y = lerp(y, gravityY, returnEase);
-        z = lerp(z, gravityZ, returnEase);
-      }
-
-      var toSunX = -x;
-      var toSunY = -y;
-      var toSunZ = -z;
-      var facingDepth = Math.max(120, Math.sqrt(toSunX * toSunX + toSunZ * toSunZ));
-      var sunAngle = Math.atan2(toSunY, toSunX);
-      var faceY = deg(Math.atan2(toSunX, toSunZ));
-      var faceX = clamp(deg(Math.atan2(toSunY, facingDepth)), -18, 18);
-      var faceSettle = settle * (1 - returnProgress);
-      var selfSpin = cfg.dir * Math.sin(orbitProgress * fullTurn * 1.15 + cfg.spawn) * 10 * (1 - settle);
-      selfSpin += cfg.dir * returnProgress * (18 + Math.sin(time * 1.2 + i) * 6);
-      var rotZ = lerp(deg(sunAngle) + 90 + selfSpin, 0, faceSettle);
-      var rotY = lerp(faceY, 0, faceSettle);
-      var rotX = lerp(faceX, 0, faceSettle);
-      var depthNorm = clamp((-z) / (baseOrbit * 0.44), 0, 1);
-      var depthScale = lerp(1, 0.22, easeInOut(depthNorm));
-      var orbitScale = (0.24 + orbitGrow * 0.18) * depthScale;
-      var scale = lerp(orbitScale, 1, lock);
-      var opacity = (0.28 + 0.72 * spawn) * (0.68 + 0.32 * lock) * lerp(1, 0.55, depthNorm * (1 - lock));
-      var titleOpacity = 1;
-      var bodyOpacity = 1;
-      var readability = 0;
-      if (cw < 760) {
-        var mobileScale = lerp(0.2, 0.92, mobileReader);
-        scale = lerp(scale, mobileScale, mobileSettle);
-        opacity = Math.max(opacity, mobileSettle * lerp(0.42, 1, mobileReader));
-
-        if (isPhoneAspect) {
-          // At closest/largest point, force readability: flat pane + visible text.
-          var readable = smoothstep(0.62, 0.92, mobileReader) * (1 - returnProgress);
-          readability = readable;
-          rotX = lerp(rotX, 0, readable);
-          rotY = lerp(rotY, 0, readable);
-          rotZ = lerp(rotZ, 0, readable);
-          opacity = Math.max(opacity, 0.9 * readable);
-          scale = lerp(scale, 1, readable * 0.82);
-
-          // Reduce visual clutter from cards behind the active readable card on phones.
-          if (readable < 0.45 && mobileSettle > 0.08) {
-            z = Math.min(z, -baseOrbit * 0.2);
-            opacity *= 0.42;
-          }
-        }
-      }
-      // readableCard and mutedCard must be computed AFTER readability is set above.
-      var readableCard = isPhoneAspect && readability > 0.52;
-      var mutedCard = isPhoneAspect && readability < 0.45 && mobileSettle > 0.08;
-      if (returnProgress > 0) {
-        var returnMiniScale = (0.13 + i * 0.008) * depthScale;
-        scale = lerp(scale, returnMiniScale, easeInOut(returnProgress));
-        opacity = lerp(opacity, 0.46 + (1 - depthNorm) * 0.18, returnProgress);
-      }
-      if (isPhoneAspect && mutedCard) {
-        opacity *= 0.42;
-      }
-      var active = p >= cfg.lockStart && p <= cfg.lockEnd;
-      var depthOrder = Math.round((z / Math.max(1, baseOrbit * 0.52)) * 120);
-      var zIndex;
-      if (isPhoneAspect) {
-        // On phone, transform-style is flat so z-index is respected.
-        // Cards appear one at a time in sequential order (0..5).
-        // The currently readable card must always be on top.
-        // Previously appeared cards sit just below; not-yet-appeared cards below those.
-        if (readableCard) {
-          zIndex = 500;            // always topmost
-        } else if (mobileSettle > 0.05) {
-          zIndex = 200 + i;        // appeared & parked — behind current
-        } else {
-          zIndex = 10 + i;         // not yet appeared
-        }
-      } else {
-        zIndex = 220 + depthOrder + i;
-        if (mutedCard) zIndex = Math.min(zIndex, 160 + i);
-        if (readableCard) zIndex = 1000 + i;
-      }
-
-      card.style.setProperty('--card-x', x.toFixed(1) + 'px');
-      card.style.setProperty('--card-y', y.toFixed(1) + 'px');
-      card.style.setProperty('--card-z', z.toFixed(1) + 'px');
-      card.style.setProperty('--card-rotate-x', rotX.toFixed(2) + 'deg');
-      card.style.setProperty('--card-rotate-y', rotY.toFixed(2) + 'deg');
-      card.style.setProperty('--card-rotate-z', rotZ.toFixed(2) + 'deg');
-      card.style.setProperty('--card-scale', scale.toFixed(3));
-      card.style.setProperty('--card-opacity', opacity.toFixed(3));
-      card.style.setProperty('--title-opacity', titleOpacity.toFixed(3));
-      card.style.setProperty('--body-opacity', bodyOpacity.toFixed(3));
-      card.style.setProperty('--rim-opacity', (0.2 + lock * 0.42 + (active ? 0.16 : 0)).toFixed(3));
-      card.style.setProperty('--card-z-index', String(zIndex));
-      card.classList.toggle('is-active', active);
-      card.classList.toggle('is-locked', lock > 0.985 && returnProgress < 0.08);
-      card.classList.toggle('is-orbiting', returnProgress > 0.04);
-      card.classList.toggle('is-readable', readableCard);
-      card.classList.toggle('is-muted', mutedCard);
-
-      if (path) {
-        var ex = cx + x;
-        var ey = cy + y;
-        var bow = 48 + (1 - lock) * 130;
-        var c1x = cx + Math.cos(orbitAngle - cfg.dir * 0.72) * xzRadius * 0.32;
-        var c1y = cy + yOrbit * 0.45 + (z / Math.max(1, baseOrbit)) * 90;
-        var c2x = cx + x * 0.68 + Math.sin(orbitAngle) * bow;
-        var c2y = cy + y * 0.68 - Math.cos(orbitAngle) * bow + (z / Math.max(1, baseOrbit)) * 120;
-        path.setAttribute('d', 'M ' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ' C ' + c1x.toFixed(1) + ' ' + c1y.toFixed(1) + ' ' + c2x.toFixed(1) + ' ' + c2y.toFixed(1) + ' ' + ex.toFixed(1) + ' ' + ey.toFixed(1));
-        var draw = clamp((0.2 + lock * 0.8) * spawn, 0, 1);
-        path.style.setProperty('--path-offset', (1 - draw).toFixed(3));
-        var pathOpacity = spawn * (0.16 + lock * 0.58 + (active ? 0.18 : 0) + returnProgress * 0.18);
-        if (detached) pathOpacity *= 0.75;
-        path.style.setProperty('--path-opacity', pathOpacity.toFixed(3));
+    var formed = REDUCED ? (p > 0.01 ? 1 : 0) : smoothstep(0.02, 0.62, p);
+    if (orbitControls) {
+      var co = REDUCED ? formed : smoothstep(0.42, 0.62, p);
+      orbitControls.style.setProperty('--controls-opacity', co.toFixed(3));
+      orbitControls.classList.toggle('is-hidden', co < 0.05);
+    }
+    // Once formed, a small turn and back, so it is clear the ring moves.
+    if (!orbitNudged && formed > 0.98) {
+      orbitNudged = true;
+      if (!orbitTouched && !REDUCED) {
+        orbitTarget = 0.24;
+        setTimeout(function () { if (!orbitTouched) orbitTarget = 0; }, 620);
       }
     }
+
+    if (!orbitDrag) orbitRot += (orbitTarget - orbitRot) * (REDUCED ? 1 : 0.11);
+    var spin = REDUCED ? 0 : (1 - easeOutCubic(formed)) * Math.PI * 1.5;
+    var front = wrap(Math.round(orbitRot), NC);
+    var settled = !orbitDrag && Math.abs(orbitTarget - orbitRot) < 0.03;
+
+    for (var i = 0; i < NC; i++) {
+      var card = focusCards[i];
+      var path = focusPaths[i];
+      var e = REDUCED ? formed : smoothstep(0.02 + i * 0.045, 0.38 + i * 0.045, p);
+      var ee = easeOutCubic(e);
+      var th = (i - orbitRot) * STEP - spin;
+      var c = Math.cos(th), s = Math.sin(th);
+      var depth = (1 - c) / 2;                 // 0 at the front, 1 at the back
+      var x = s * Rx * ee;
+      var y = c * Ry * ee;                     // the near side of the ring sits lower
+      var scale = (1 - 0.56 * depth) * lerp(0.1, 1, ee);
+      var opacity = e * (1 - 0.55 * Math.pow(depth, 0.7));
+      if (narrow) opacity *= lerp(1, 0.5, smoothstep(0.02, 0.25, depth));   // phones: only edges peek in, keep them quiet
+      var rotY = s * 24 * ee;                  // cards on the sides turn their outer edge away
+      var bodyOpacity = lerp(1, 0.16, smoothstep(0.015, 0.25, depth)) * (1 - smoothstep(0.5, 0.9, depth));
+      var readable = i === front && formed > 0.9 && depth < 0.03;
+
+      // Whole pixels for the card being read, so its text stays crisp.
+      card.style.setProperty('--card-x', (readable ? Math.round(x) : x.toFixed(1)) + 'px');
+      card.style.setProperty('--card-y', (readable ? Math.round(y) : y.toFixed(1)) + 'px');
+      card.style.setProperty('--card-rotate-y', rotY.toFixed(2) + 'deg');
+      card.style.setProperty('--card-scale', scale.toFixed(3));
+      card.style.setProperty('--card-opacity', opacity.toFixed(3));
+      card.style.setProperty('--title-opacity', (1 - 0.4 * smoothstep(0.4, 1, depth)).toFixed(3));
+      card.style.setProperty('--body-opacity', bodyOpacity.toFixed(3));
+      card.style.setProperty('--rim-opacity', (0.16 + 0.5 * (1 - depth) * e).toFixed(3));
+      card.style.setProperty('--card-z-index', String(100 + Math.round((1 - depth) * 200)));
+      card.classList.toggle('is-active', i === front && formed > 0.9);
+      card.classList.toggle('is-readable', readable);
+
+      if (path) {
+        var ex = cx + x, ey = cy + y;
+        var vx = ex - cx, vy = ey - cy, vl = Math.max(1, Math.sqrt(vx * vx + vy * vy));
+        var bow = (26 + (1 - ee) * 90) * (i % 2 ? 1 : -1);
+        var qx = (cx + ex) / 2 - vy / vl * bow;
+        var qy = (cy + ey) / 2 + vx / vl * bow;
+        path.setAttribute('d', 'M ' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ' Q ' + qx.toFixed(1) + ' ' + qy.toFixed(1) + ' ' + ex.toFixed(1) + ' ' + ey.toFixed(1));
+        path.style.setProperty('--path-offset', (1 - e).toFixed(3));
+        path.style.setProperty('--path-opacity', (e * (0.1 + 0.5 * Math.pow(1 - depth, 2))).toFixed(3));
+      }
+    }
+
+    // The 01-06 buttons follow the ring; screen readers hear the new thread once it settles.
+    if (front !== orbitFront) {
+      orbitFront = front;
+      for (var di = 0; di < orbitDots.length; di++) {
+        if (di === front) orbitDots[di].setAttribute('aria-current', 'true');
+        else orbitDots[di].removeAttribute('aria-current');
+      }
+    }
+    if (settled && orbitTouched && orbitStatus && orbitAnnounced !== front + 1) {
+      orbitAnnounced = front + 1;
+      var h = focusCards[front].querySelector('h3');
+      orbitStatus.textContent = 'Thread ' + (front + 1) + ' of ' + NC + ': ' + (h ? h.textContent : '');
+    }
+  }
+
+  if (focusConstellation && NC) {
+    // Drag / swipe. touch-action: pan-y in the CSS leaves vertical swipes to the page scroll.
+    focusConstellation.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0) return;
+      orbitDrag = { id: e.pointerId, x0: e.clientX, rot0: orbitRot, lastX: e.clientX, lastT: performance.now(),
+        v: 0, moved: false, card: e.target.closest('[data-focus-card]') };
+    });
+    window.addEventListener('pointermove', function (e) {
+      var d = orbitDrag;
+      if (!d || e.pointerId !== d.id) return;
+      var dx = e.clientX - d.x0;
+      if (!d.moved) {
+        if (Math.abs(dx) < 6) return;
+        d.moved = true;
+        focusConstellation.classList.add('is-dragging');
+        try { focusConstellation.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+      var now = performance.now();
+      var inst = -(e.clientX - d.lastX) / orbitSpacing / Math.max(1, now - d.lastT);  // cards per ms
+      d.v = d.v * 0.6 + inst * 0.4;
+      d.lastX = e.clientX;
+      d.lastT = now;
+      orbitRot = d.rot0 - dx / orbitSpacing;
+      orbitTarget = orbitRot;
+      orbitTouched = true;
+      kick();
+    });
+    var endDrag = function (e) {
+      var d = orbitDrag;
+      if (!d || e.pointerId !== d.id) return;
+      orbitDrag = null;
+      focusConstellation.classList.remove('is-dragging');
+      if (d.moved) {
+        var fresh = performance.now() - d.lastT < 90;          // a flick, not a drag that stopped
+        orbitTarget = Math.round(orbitRot + (fresh ? clamp(d.v * 240, -2, 2) : 0));
+        kick();
+      } else if (d.card && e.type === 'pointerup') {
+        orbitGo(+d.card.getAttribute('data-focus-card'));       // click a card to bring it round
+      }
+    };
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+
+    focusConstellation.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') orbitStep(1);
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') orbitStep(-1);
+      else if (e.key === 'Home') orbitGo(0);
+      else if (e.key === 'End') orbitGo(NC - 1);
+      else return;
+      e.preventDefault();
+    });
+    document.querySelectorAll('[data-orbit-step]').forEach(function (b) {
+      b.addEventListener('click', function () { orbitStep(+b.getAttribute('data-orbit-step')); });
+    });
+    orbitDots.forEach(function (b) {
+      b.addEventListener('click', function () { orbitGo(+b.getAttribute('data-orbit-go')); });
+    });
+
+    // Deep links: /#thread-5 opens the page on the formed orbit, turned to thread 5,
+    // so an application can point at the thread that fits the role.
+    var openFromHash = function () {
+      var m = /^#thread-(\d+)$/.exec(location.hash);
+      if (!m || !focusSection) return;
+      var idx = clamp(+m[1] - 1, 0, NC - 1);
+      orbitRot = orbitTarget = idx;
+      orbitTouched = orbitNudged = true;
+      var end = focusSection.offsetTop + focusSection.offsetHeight - window.innerHeight * 1.05;
+      window.scrollTo({ top: end, behavior: 'instant' });
+      kick();
+    };
+    window.addEventListener('hashchange', openFromHash);
+    window.addEventListener('load', openFromHash);
+  }
+
+  // Click ripples: a ring that pushes and lights up the particles it passes.
+  var ripples = [];
+  function spawnRipple(x, y) {
+    if (ripples.length > 5) ripples.shift();
+    ripples.push({ x: x, y: y, r: 0, v: 10, max: Math.max(W, H) * 0.6 });
   }
 
   function updateScrollProgress() {
@@ -493,7 +520,7 @@
 
     // Shockwave at morph boundary
     var currentThird = Math.floor(scrollProg);
-    if (lastThird >= 0 && currentThird !== lastThird) { spawnShockwave(currentThird === 1); }
+    if (!REDUCED && lastThird >= 0 && currentThird !== lastThird) { spawnShockwave(currentThird === 1); }
     lastThird = currentThird;
 
     // Camera params
@@ -503,8 +530,14 @@
     var rz    = scrollProg * 0.3;
     var zoom  = Math.sin(prog * Math.PI) * -40;
     // Layered camera breathing: slow sway + faster harmonic
-    var driftX = Math.sin(time * 0.13) * 0.08 + Math.sin(time * 0.31 + 1.1) * 0.025;
-    var driftY = Math.cos(time * 0.11) * 0.08 + Math.cos(time * 0.27 + 0.7) * 0.025;
+    var driftX = REDUCED ? 0 : Math.sin(time * 0.13) * 0.08 + Math.sin(time * 0.31 + 1.1) * 0.025;
+    var driftY = REDUCED ? 0 : Math.cos(time * 0.11) * 0.08 + Math.cos(time * 0.27 + 0.7) * 0.025;
+    if (!REDUCED) {
+      ptrSX += (ptrX - ptrSX) * 0.04;
+      ptrSY += (ptrY - ptrSY) * 0.04;
+      driftX += ptrSY * 0.12;
+      driftY += ptrSX * 0.2;
+    }
     // Slow galaxy auto-rotation — only applied in final phase
     var galaxyTiltX = Math.sin(galaxyRot * 0.25) * 0.9 * gPhase;
     var galaxyTurnY = galaxyRot * gPhase;
@@ -523,6 +556,7 @@
       var ty = aa[1] + (bb[1] - aa[1]) * blend;
       var tz = aa[2] + (bb[2] - aa[2]) * blend;
       // add unique sine drift so each particle floats independently
+      if (REDUCED) { p.x = tx; p.y = ty; p.z = tz; continue; }
       tx += Math.sin(time * p.driftFx + p.driftPx) * p.driftAx;
       ty += Math.sin(time * p.driftFy + p.driftPy) * p.driftAy;
       tz += Math.cos(time * p.driftFz + p.driftPz) * p.driftAz;
@@ -531,9 +565,36 @@
       p.x  += p.vx * 0.4; p.y += p.vy * 0.4; p.z += p.vz * 0.4;
     }
 
-    // Trail fill (NO clearRect)
-    ctx.fillStyle = 'rgba(5,5,8,0.25)';
+    // Trail fill (NO clearRect). Reduced motion draws clean frames instead of trails.
+    ctx.fillStyle = REDUCED ? 'rgb(5,5,8)' : 'rgba(5,5,8,0.25)';
     ctx.fillRect(0, 0, W, H);
+
+    // Legibility: a soft dark pool behind each quiet zone (hero text, About copy).
+    measureZones();
+    for (var zi = 0; zi < zones.length; zi++) {
+      var zn = zones[zi];
+      ctx.save();
+      ctx.translate(zn.cx, zn.cy);
+      ctx.scale(1, zn.ry / zn.rx);
+      var pool = ctx.createRadialGradient(0, 0, 0, 0, 0, zn.rx * 1.15);
+      pool.addColorStop(0, 'rgba(5,5,8,0.5)');
+      pool.addColorStop(0.6, 'rgba(5,5,8,0.28)');
+      pool.addColorStop(1, 'rgba(5,5,8,0)');
+      ctx.fillStyle = pool;
+      ctx.fillRect(-zn.rx * 1.2, -zn.rx * 1.2, zn.rx * 2.4, zn.rx * 2.4);
+      ctx.restore();
+    }
+    // 1 away from quiet zones, fading towards ~0.18 inside them.
+    function textWindow(x, y) {
+      var w = 1;
+      for (var zj = 0; zj < zones.length; zj++) {
+        var z = zones[zj];
+        var dx = (x - z.cx) / z.rx, dy = (y - z.cy) / z.ry;
+        var d = dx * dx + dy * dy;
+        if (d < 1.3) w *= 1 - (1 - smoothstep(0.55, 1.3, d)) * 0.82;
+      }
+      return w;
+    }
 
     // Center ambient glow
     var cg = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, W * 0.4);
@@ -541,6 +602,17 @@
     cg.addColorStop(1, 'transparent');
     ctx.fillStyle = cg;
     ctx.fillRect(0, 0, W, H);
+
+    // Pointer vortex strength: full while the mouse moves, easing to a gentle eddy when it rests.
+    var gTarget = (!REDUCED && mouseIn) ? (time - lastMove < 2.5 ? 1 : 0.4) : 0;
+    gravity += (gTarget - gravity) * 0.05;
+    var GR = Math.min(190, Math.max(W, H) * 0.14);
+    for (var ri = ripples.length - 1; ri >= 0; ri--) {
+      var rp = ripples[ri];
+      rp.v *= 0.988;
+      rp.r += rp.v;
+      if (rp.r > rp.max) ripples.splice(ri, 1);
+    }
 
     // Project particles to screen
     var screen = [];
@@ -552,7 +624,38 @@
       var z  = v[2] + zoom;
       var fz = FOCAL + z;
       var sc = fz > 1 ? FOCAL / fz : 0;
-      screen.push({ sx: W / 2 + v[0] * sc, sy: H / 2 + v[1] * sc, scale: sc, z: z, idx: i });
+      var sx = W / 2 + v[0] * sc, sy = H / 2 + v[1] * sc;
+      if (!REDUCED) {
+        var qx = sx + p.ox, qy = sy + p.oy;
+        if (gravity > 0.01) {
+          var gdx = qx - mx, gdy = qy - my, gd2 = gdx * gdx + gdy * gdy;
+          if (gd2 < GR * GR && gd2 > 1) {
+            var gd = Math.sqrt(gd2), gf = 1 - gd / GR;
+            gf = gf * gf * gravity;
+            // swirl around the cursor, with a little pull towards it
+            p.ovx += (-gdy / gd * 1.15 - gdx / gd * 0.4) * gf;
+            p.ovy += ( gdx / gd * 1.15 - gdy / gd * 0.4) * gf;
+          }
+        }
+        for (var rj = 0; rj < ripples.length; rj++) {
+          var rq = ripples[rj];
+          var rdx = qx - rq.x, rdy = qy - rq.y, rd = Math.sqrt(rdx * rdx + rdy * rdy) || 1;
+          var band = 1 - Math.abs(rd - rq.r) / 42;
+          if (band > 0) {
+            var rfade = 1 - rq.r / rq.max;
+            p.ovx += rdx / rd * band * 1.5 * rfade;
+            p.ovy += rdy / rd * band * 1.5 * rfade;
+            p.glow = Math.max(p.glow, band * rfade);
+          }
+        }
+        p.ovx = (p.ovx - p.ox * 0.012) * 0.9;
+        p.ovy = (p.ovy - p.oy * 0.012) * 0.9;
+        p.ox += p.ovx;
+        p.oy += p.ovy;
+        sx += p.ox;
+        sy += p.oy;
+      }
+      screen.push({ sx: sx, sy: sy, scale: sc, z: z, idx: i, tw: textWindow(sx, sy) });
     }
     screen.sort(function (a, b) { return a.z - b.z; });
 
@@ -575,7 +678,7 @@
         var dx = pi.x - pj.x, dy = pi.y - pj.y, dz = pi.z - pj.z;
         var d  = Math.sqrt(dx * dx + dy * dy + dz * dz);
         if (d < MAX_D) {
-          var al = (1 - d / MAX_D) * (sa.scale + sb.scale) * 0.5 * 0.25;
+          var al = (1 - d / MAX_D) * (sa.scale + sb.scale) * 0.5 * 0.25 * Math.min(sa.tw, sb.tw);
           ctx.beginPath();
           ctx.moveTo(sa.sx, sa.sy);
           ctx.lineTo(sb.sx, sb.sy);
@@ -596,8 +699,9 @@
       var sp = screen[s];
       var p  = particles[sp.idx];
       var pulse = 1 + Math.sin(time * 2 + p.phase) * 0.15;
-      var r     = Math.max(0.4, p.baseR * pulse * sp.scale);
-      var al    = Math.min(1, sp.scale * 1.5);
+      var gl    = p.glow;
+      var r     = Math.max(0.4, p.baseR * pulse * sp.scale) * (1 + gl * 1.5);
+      var al    = Math.min(1, sp.scale * 1.5 + gl * 0.6) * sp.tw;
       var df    = Math.min(1, (sp.z + 300) / 300);
 
       // Motion trail
@@ -628,6 +732,12 @@
 
       // Particle dot — blend to galaxy color in final phase
       var pc = particleColor(p, sp);
+      if (gl > 0.01) {   // lit by a passing ripple: whiter, brighter
+        pc.r = Math.round(pc.r + (255 - pc.r) * gl * 0.6);
+        pc.g = Math.round(pc.g + (255 - pc.g) * gl * 0.6);
+        pc.b = Math.round(pc.b + (255 - pc.b) * gl * 0.6);
+        p.glow *= 0.93;
+      }
       ctx.beginPath();
       ctx.arc(sp.sx, sp.sy, r, 0, Math.PI * 2);
       ctx.fillStyle = 'rgba(' + pc.r + ',' + pc.g + ',' + pc.b + ',' + (al * 0.9) + ')';
@@ -788,16 +898,38 @@
       ctx.strokeStyle = 'rgba(' + s.r + ',' + s.g + ',' + s.b + ',' + (swa * 0.2) + ')'; ctx.lineWidth = 8; ctx.stroke();
     }
 
+    // Ripple rings
+    for (var rk = 0; rk < ripples.length; rk++) {
+      var ring = ripples[rk];
+      var ra = 1 - ring.r / ring.max;
+      ctx.beginPath(); ctx.arc(ring.x, ring.y, ring.r, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(120,235,255,' + (ra * 0.55) + ')'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.beginPath(); ctx.arc(ring.x, ring.y, ring.r * 0.82, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(155,200,255,' + (ra * 0.16) + ')'; ctx.lineWidth = 6; ctx.stroke();
+    }
+
     // Screen flash
-    if (screenFlash > 0.001) {
+    if (!REDUCED && screenFlash > 0.001) {
       ctx.fillStyle = 'rgba(255,255,255,' + screenFlash + ')';
       ctx.fillRect(0, 0, W, H);
       screenFlash *= 0.94;
     }
 
-    requestAnimationFrame(render);
+    if (!REDUCED) requestAnimationFrame(render);
   }
   requestAnimationFrame(render);
+  if (REDUCED) {
+    // No continuous animation: redraw only when the page moves.
+    var redrawPending = false;
+    var redraw = function () {
+      if (redrawPending) return;
+      redrawPending = true;
+      requestAnimationFrame(function () { redrawPending = false; render(); });
+    };
+    window.addEventListener('scroll', redraw, { passive: true });
+    window.addEventListener('resize', redraw, { passive: true });
+    kick = redraw;   // the orbit asks for a frame when it is turned
+  }
 
   // ===== NAV VISIBILITY =====================================
   var nav = document.getElementById('nav');
@@ -809,22 +941,24 @@
   var typedEl = document.getElementById('hero-typed');
   var phrases = [
     'Building AI systems that reason, not just retrieve.',
-    'Teaching machines to improve their own knowledge and context.',
-    'Agents that rewrite their own playbook. That\u2019s the frontier.',
-    'Turning data into decisions across Asia Pacific.',
-    'Patent holder. MIT-credentialed. Economist-featured.',
-    'Engineer to Architect to Analyst to Scientist to AI.',
-    'Leading 30 data scientists across 12 markets.'
+    'Teaching machines when to distrust what they know.',
+    'Agents that know when to stop and ask for help.',
+    'Turning data into decisions people actually make.',
+    'Engineer \u2192 architect \u2192 analyst \u2192 scientist \u2192 AI.'
   ];
 
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
   async function typedLoop() {
-    if (!typedEl) return;
+    if (!typedEl || REDUCED) return;
     var idx = 0;
+    var first = true;  // phrase 0 is already in the HTML, so start by holding it
     while (true) {
       var text = phrases[idx];
-      for (var i = 0; i <= text.length; i++) { typedEl.textContent = text.slice(0, i); await sleep(45); }
+      if (!first) {
+        for (var i = 0; i <= text.length; i++) { typedEl.textContent = text.slice(0, i); await sleep(45); }
+      }
+      first = false;
       await sleep(2800);
       for (var i = text.length; i >= 0; i--) { typedEl.textContent = text.slice(0, i); await sleep(25); }
       await sleep(400);
@@ -845,9 +979,18 @@
   }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
   reveals.forEach(function (el) { revealObs.observe(el); });
 
+  // ===== CLICK RIPPLES ======================================
+  // Anywhere that isn't a control, a card or the orbit (which has its own drag).
+  window.addEventListener('click', function (e) {
+    if (REDUCED) return;
+    if (e.target.closest('a, button, input, textarea, select, label, .project-card, .focus-stage, .nav')) return;
+    spawnRipple(e.clientX, e.clientY);
+  });
+
   // ===== CARD TILT ==========================================
   document.querySelectorAll('.project-card').forEach(function (el) {
     el.addEventListener('mousemove', function (e) {
+      if (REDUCED) return;
       var rect = el.getBoundingClientRect();
       var x  = (e.clientX - rect.left)  / rect.width;
       var y  = (e.clientY - rect.top)   / rect.height;
